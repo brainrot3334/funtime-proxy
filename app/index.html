@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FT SHOP вЂ” Р С‹РЅРѕРє</title>
+<title>FT SHOP &#8212; &#1056;&#1099;&#1085;&#1086;&#1082;</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
@@ -71,7 +71,7 @@
   .tools { display: flex; gap: 10px; margin: 14px 0; }
   .search { flex: 1; position: relative; }
   .search::before {
-    content: "вЊ•"; position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    content: "\2315 "; position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
     color: var(--muted); font-size: 18px; pointer-events: none;
   }
   .search input {
@@ -177,23 +177,23 @@
 <div class="wrap">
   <header>
     <div class="logo">FT SHOP</div>
-    <div class="sub">Р С‹РЅРѕРє FunTime В· P2P Рё Р°РєРєР°СѓРЅС‚С‹</div>
+    <div class="sub">&#1056;&#1099;&#1085;&#1086;&#1082; FunTime &#183; P2P &#1080; &#1072;&#1082;&#1082;&#1072;&#1091;&#1085;&#1090;&#1099;</div>
   </header>
 
   <div class="tabs" id="tabs" data-tab="p2p" role="tablist">
     <span class="ind"></span>
-    <button class="tab" role="tab" data-tab="p2p" aria-selected="true">P2P СЂС‹РЅРѕРє</button>
-    <button class="tab" role="tab" data-tab="accounts" aria-selected="false">РђРєРєР°СѓРЅС‚С‹</button>
+    <button class="tab" role="tab" data-tab="p2p" aria-selected="true">P2P &#1088;&#1099;&#1085;&#1086;&#1082;</button>
+    <button class="tab" role="tab" data-tab="accounts" aria-selected="false">&#1040;&#1082;&#1082;&#1072;&#1091;&#1085;&#1090;&#1099;</button>
   </div>
 
   <div class="tools">
     <div class="search">
-      <input id="q" type="search" placeholder="РџРѕРёСЃРє" autocomplete="off">
+      <input id="q" type="search" placeholder="&#1055;&#1086;&#1080;&#1089;&#1082;" autocomplete="off">
     </div>
-    <select id="sort" aria-label="РЎРѕСЂС‚РёСЂРѕРІРєР°">
-      <option value="new">РќРѕРІС‹Рµ</option>
-      <option value="asc">Р”РµС€РµРІР»Рµ</option>
-      <option value="desc">Р”РѕСЂРѕР¶Рµ</option>
+    <select id="sort" aria-label="&#1057;&#1086;&#1088;&#1090;&#1080;&#1088;&#1086;&#1074;&#1082;&#1072;">
+      <option value="new">&#1053;&#1086;&#1074;&#1099;&#1077;</option>
+      <option value="asc">&#1044;&#1077;&#1096;&#1077;&#1074;&#1083;&#1077;</option>
+      <option value="desc">&#1044;&#1086;&#1088;&#1086;&#1078;&#1077;</option>
     </select>
   </div>
 
@@ -205,7 +205,7 @@
 
 <script>
 (function () {
-  // РљР°С‚Р°Р»РѕРі Р»РµР¶РёС‚ СЂСЏРґРѕРј СЃРѕ СЃС‚СЂР°РЅРёС†РµР№ Рё РѕР±РЅРѕРІР»СЏРµС‚СЃСЏ Р±РѕС‚РѕРј.
+  // \u041a\u0430\u0442\u0430\u043b\u043e\u0433 \u043b\u0435\u0436\u0438\u0442 \u0440\u044f\u0434\u043e\u043c \u0441\u043e \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435\u0439 \u0438 \u043e\u0431\u043d\u043e\u0432\u043b\u044f\u0435\u0442\u0441\u044f \u0431\u043e\u0442\u043e\u043c.
   var DATA_URL = 'catalog.json';
   var BOT_LINK = 'https://t.me/ft_shop_bot';
 
@@ -216,7 +216,7 @@
       tg.expand();
       if (tg.setHeaderColor) tg.setHeaderColor('#07060d');
       if (tg.setBackgroundColor) tg.setBackgroundColor('#07060d');
-    } catch (e) { /* СЃС‚Р°СЂС‹Рµ РєР»РёРµРЅС‚С‹ РјРѕРіСѓС‚ РЅРµ РїРѕРґРґРµСЂР¶РёРІР°С‚СЊ */ }
+    } catch (e) { /* \u0441\u0442\u0430\u0440\u044b\u0435 \u043a\u043b\u0438\u0435\u043d\u0442\u044b \u043c\u043e\u0433\u0443\u0442 \u043d\u0435 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0442\u044c */ }
   }
 
   var state = { tab: 'p2p', q: '', sort: 'new', data: null };
@@ -242,7 +242,7 @@
   }
 
   function openBot() {
-    toast('РћС‚РєСЂС‹РІР°РµРј Р±РѕС‚Р°. РўР°Рј РѕС„РѕСЂРјРёС‚Рµ РїРѕРєСѓРїРєСѓ.');
+    toast('\u041e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u043c \u0431\u043e\u0442\u0430. \u0422\u0430\u043c \u043e\u0444\u043e\u0440\u043c\u0438\u0442\u0435 \u043f\u043e\u043a\u0443\u043f\u043a\u0443.');
     setTimeout(function () {
       if (tg && tg.openTelegramLink) tg.openTelegramLink(BOT_LINK);
       else window.open(BOT_LINK, '_blank');
@@ -254,21 +254,21 @@
     var c = el('article', 'card');
     c.style.setProperty('--d', (i * 70) + 'ms');
 
-    c.appendChild(el('span', isAcc ? 'badge acc' : 'badge', isAcc ? 'РђРєРєР°СѓРЅС‚' : 'P2P'));
+    c.appendChild(el('span', isAcc ? 'badge acc' : 'badge', isAcc ? '\u0410\u043a\u043a\u0430\u0443\u043d\u0442' : 'P2P'));
     c.appendChild(el('div', 'title', String(it.title)));
     c.appendChild(el('div', 'desc', String(it.description || '')));
 
     var row = el('div', 'row');
     var price = el('div', 'price', fmt(it.price));
-    price.appendChild(el('small', null, ' в‚ґ'));
+    price.appendChild(el('small', null, ' \u20b4'));
     row.appendChild(price);
 
-    var seller = el('div', 'seller', 'РїСЂРѕРґР°РІРµС†');
+    var seller = el('div', 'seller', '\u043f\u0440\u043e\u0434\u0430\u0432\u0435\u0446');
     seller.appendChild(el('b', null, String(it.seller)));
     row.appendChild(seller);
     c.appendChild(row);
 
-    var buy = el('button', 'buy', 'РљСѓРїРёС‚СЊ РІ Р±РѕС‚Рµ');
+    var buy = el('button', 'buy', '\u041a\u0443\u043f\u0438\u0442\u044c \u0432 \u0431\u043e\u0442\u0435');
     buy.type = 'button';
     buy.addEventListener('click', function (ev) {
       burst(ev.clientX, ev.clientY, 22);
@@ -295,7 +295,7 @@
     });
     if (!items.length) {
       var total = ((state.data && state.data[state.tab]) || []).length;
-      grid.appendChild(el('div', 'empty', total ? 'РќРёС‡РµРіРѕ РЅРµ РЅР°Р№РґРµРЅРѕ' : 'РЎРµР№С‡Р°СЃ Р·РґРµСЃСЊ РЅРµС‚ РїСЂРµРґР»РѕР¶РµРЅРёР№'));
+      grid.appendChild(el('div', 'empty', total ? '\u041d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u043e' : '\u0421\u0435\u0439\u0447\u0430\u0441 \u0437\u0434\u0435\u0441\u044c \u043d\u0435\u0442 \u043f\u0440\u0435\u0434\u043b\u043e\u0436\u0435\u043d\u0438\u0439'));
       return;
     }
     items.forEach(function (it, i) { grid.appendChild(card(it, i)); });
@@ -330,7 +330,7 @@
   });
 
   function load() {
-    // РџР°СЂР°РјРµС‚СЂ РјРµРЅСЏРµС‚СЃСЏ СЂР°Р· РІ РјРёРЅСѓС‚Сѓ, С‡С‚РѕР±С‹ РЅРµ РїРѕР»СѓС‡Р°С‚СЊ СЃС‚Р°СЂСѓСЋ РєРѕРїРёСЋ РёР· РєСЌС€Р°.
+    // \u041f\u0430\u0440\u0430\u043c\u0435\u0442\u0440 \u043c\u0435\u043d\u044f\u0435\u0442\u0441\u044f \u0440\u0430\u0437 \u0432 \u043c\u0438\u043d\u0443\u0442\u0443, \u0447\u0442\u043e\u0431\u044b \u043d\u0435 \u043f\u043e\u043b\u0443\u0447\u0430\u0442\u044c \u0441\u0442\u0430\u0440\u0443\u044e \u043a\u043e\u043f\u0438\u044e \u0438\u0437 \u043a\u044d\u0448\u0430.
     var url = DATA_URL + '?t=' + Math.floor(Date.now() / 60000);
     return fetch(url, { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('bad status');
@@ -342,9 +342,9 @@
     var d = state.data || {};
     Array.prototype.forEach.call(tabs.querySelectorAll('.tab'), function (b) {
       var name = b.getAttribute('data-tab');
-      var label = name === 'p2p' ? 'P2P СЂС‹РЅРѕРє' : 'РђРєРєР°СѓРЅС‚С‹';
+      var label = name === 'p2p' ? 'P2P \u0440\u044b\u043d\u043e\u043a' : '\u0410\u043a\u043a\u0430\u0443\u043d\u0442\u044b';
       var count = (d[name] || []).length;
-      b.textContent = state.data ? label + ' В· ' + count : label;
+      b.textContent = state.data ? label + ' \u00b7 ' + count : label;
     });
   }
 
@@ -355,16 +355,16 @@
     render();
     if (d.generated_at) {
       var when = new Date(d.generated_at);
-      note.textContent = 'РћР±РЅРѕРІР»РµРЅРѕ ' + when.toLocaleString('ru-RU', { timeZone: 'Europe/Kiev' }) + ' В· РїРѕРєСѓРїРєР° РѕС„РѕСЂРјР»СЏРµС‚СЃСЏ РІ Р±РѕС‚Рµ';
+      note.textContent = '\u041e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u043e ' + when.toLocaleString('ru-RU', { timeZone: 'Europe/Kiev' }) + ' \u00b7 \u043f\u043e\u043a\u0443\u043f\u043a\u0430 \u043e\u0444\u043e\u0440\u043c\u043b\u044f\u0435\u0442\u0441\u044f \u0432 \u0431\u043e\u0442\u0435';
     } else {
-      note.textContent = 'РџРѕРєСѓРїРєР° РѕС„РѕСЂРјР»СЏРµС‚СЃСЏ РІ Р±РѕС‚Рµ';
+      note.textContent = '\u041f\u043e\u043a\u0443\u043f\u043a\u0430 \u043e\u0444\u043e\u0440\u043c\u043b\u044f\u0435\u0442\u0441\u044f \u0432 \u0431\u043e\u0442\u0435';
     }
   }).catch(function () {
     grid.innerHTML = '';
-    grid.appendChild(el('div', 'empty', 'РќРµ СѓРґР°Р»РѕСЃСЊ Р·Р°РіСЂСѓР·РёС‚СЊ РєР°С‚Р°Р»РѕРі. РџРѕРїСЂРѕР±СѓР№С‚Рµ РїРѕР·Р¶Рµ.'));
+    grid.appendChild(el('div', 'empty', '\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u043a\u0430\u0442\u0430\u043b\u043e\u0433. \u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u043f\u043e\u0437\u0436\u0435.'));
   });
 
-  // ---- С‡Р°СЃС‚РёС†С‹ ----
+  // ---- \u0447\u0430\u0441\u0442\u0438\u0446\u044b ----
   var cv = document.getElementById('fx');
   var ctx = cv.getContext('2d');
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -492,3 +492,4 @@
 </script>
 </body>
 </html>
+
