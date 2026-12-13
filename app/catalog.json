@@ -1,6 +1,14 @@
 {
-  "generated_at": "2026-12-13T09:23:30.867Z",
+  "generated_at": "2026-12-13T13:04:01.603Z",
   "p2p": [
+    {
+      "id": "p8",
+      "title": "35 кк",
+      "description": "0.45 ₴ за 1 кк",
+      "price": 15.75,
+      "seller": "Kyzia7291",
+      "ts": 1797156626863
+    },
     {
       "id": "p5",
       "title": "10 кк",
@@ -26,14 +34,6 @@
       "price": 10,
       "seller": "@cocacola657",
       "ts": 1797100477037
-    },
-    {
-      "id": "a2",
-      "title": "Акаунт Герцог",
-      "description": "",
-      "price": 2000,
-      "seller": "@Denysko1939",
-      "ts": 1797098097275
     }
   ]
 }
