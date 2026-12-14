@@ -164,6 +164,19 @@
   }
   .toast.show { transform: translate(-50%, 0); }
 
+  .sell { margin-top: 14px; }
+  .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .kind { padding: 11px 0; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font-weight: 700; font-size: 14px; cursor: pointer; }
+  .kind.on { color: #fff; background: linear-gradient(135deg, var(--violet), var(--indigo)); border-color: transparent; }
+  .sform { display: grid; gap: 10px; }
+  .field { display: grid; gap: 6px; }
+  .flabel { font-size: 12px; color: var(--muted); }
+  .finput { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 15px; outline: none; font-family: inherit; }
+  .finput:focus { border-color: var(--violet); box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.18); }
+  textarea.finput { resize: vertical; }
+  .smsg { min-height: 20px; margin-top: 10px; font-size: 13px; color: var(--muted); text-align: center; }
+  .smsg.err { color: var(--pink); }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
@@ -346,6 +359,127 @@
       var count = (d[name] || []).length;
       b.textContent = state.data ? label + ' \u00b7 ' + count : label;
     });
+  }
+
+  // ---- \u0432\u044b\u0441\u0442\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u0438\u0437 \u043c\u0438\u043d\u0438-\u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u044f: \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442\u0441\u044f \u043a\u043d\u043e\u043f\u043a\u043e\u0439 \u00ab\u0412\u044b\u0441\u0442\u0430\u0432\u0438\u0442\u044c\u00bb \u0432 \u0431\u043e\u0442\u0435 ----
+  var PRIVS = ['\u0413\u0435\u0440\u0446\u043e\u0433', '\u041a\u043d\u044f\u0437\u044c', '\u041f\u0440\u0438\u043d\u0446', '\u0422\u0438\u0442\u0430\u043d', '\u042d\u043b\u0438\u0442\u0430', '\u0413\u043b\u0430\u0432\u0430', '\u0421\u043a\u0432\u0438\u0434', '\u0410\u0441\u043f\u0438\u0434', '\u0413\u0435\u0440\u043e\u0439', '\u0421\u0442\u0440\u0430\u0436', '\u0411\u0430\u0440\u043e\u043d'];
+  var sellMode = new URLSearchParams(window.location.search).get('mode') === 'sell';
+
+  function field(label, input) {
+    var w = el('label', 'field');
+    w.appendChild(el('span', 'flabel', label));
+    w.appendChild(input);
+    return w;
+  }
+  function inp(type, attrs) {
+    var i = el('input', 'finput');
+    i.type = type;
+    Object.keys(attrs).forEach(function (k) { i.setAttribute(k, attrs[k]); });
+    return i;
+  }
+
+  function buildSell() {
+    var box = el('section', 'sell');
+    var kinds = el('div', 'kinds');
+    var bAcc = el('button', 'kind', '\u0410\u043a\u043a\u0430\u0443\u043d\u0442');
+    var bCur = el('button', 'kind', '\u0412\u0430\u043b\u044e\u0442\u0430, \u043a\u043a');
+    bAcc.type = 'button';
+    bCur.type = 'button';
+    kinds.appendChild(bAcc);
+    kinds.appendChild(bCur);
+    box.appendChild(kinds);
+
+    var form = el('div', 'sform');
+    var msg = el('div', 'smsg');
+    box.appendChild(form);
+    box.appendChild(msg);
+
+    function showErr(t) { msg.className = 'smsg err'; msg.textContent = t; }
+    function clearMsg() { msg.className = 'smsg'; msg.textContent = ''; }
+
+    function send(payload) {
+      if (!tg || !tg.sendData) return showErr('\u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0443 \u043a\u043d\u043e\u043f\u043a\u043e\u0439 \u00ab\u0412\u044b\u0441\u0442\u0430\u0432\u0438\u0442\u044c\u00bb \u0432 \u0431\u043e\u0442\u0435.');
+      var text = JSON.stringify(payload);
+      if (text.length > 4000) return showErr('\u0422\u0435\u043a\u0441\u0442 \u0441\u043b\u0438\u0448\u043a\u043e\u043c \u0434\u043b\u0438\u043d\u043d\u044b\u0439. \u0421\u043e\u043a\u0440\u0430\u0442\u0438\u0442\u0435 \u043e\u043f\u0438\u0441\u0430\u043d\u0438\u0435.');
+      try { tg.sendData(text); } catch (e) { showErr('\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c. \u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0443 \u043a\u043d\u043e\u043f\u043a\u043e\u0439 \u00ab\u0412\u044b\u0441\u0442\u0430\u0432\u0438\u0442\u044c\u00bb \u0432 \u0431\u043e\u0442\u0435.'); }
+    }
+
+    function submitButton(onClick) {
+      var go = el('button', 'buy', '\u041e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c \u0431\u043e\u0442\u0443');
+      go.type = 'button';
+      go.addEventListener('click', onClick);
+      return go;
+    }
+
+    function accountForm() {
+      form.innerHTML = '';
+      clearMsg();
+      var priv = el('select', 'finput');
+      var none = el('option', null, '\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043f\u0440\u0438\u0432\u0438\u043b\u0435\u0433\u0438\u044e');
+      none.value = '';
+      priv.appendChild(none);
+      PRIVS.forEach(function (p) {
+        var o = el('option', null, p);
+        o.value = p;
+        priv.appendChild(o);
+      });
+      var kk = inp('number', { min: '0', max: '10000000', step: '1', placeholder: '0' });
+      var title = inp('text', { maxlength: '60', placeholder: '\u041d\u0430\u043f\u0440\u0438\u043c\u0435\u0440: \u0413\u0435\u0440\u0446\u043e\u0433, 500 \u043a\u043a' });
+      var desc = el('textarea', 'finput');
+      desc.rows = 3;
+      desc.maxLength = 600;
+      desc.placeholder = '\u041d\u0435\u043e\u0431\u044f\u0437\u0430\u0442\u0435\u043b\u044c\u043d\u043e';
+      var price = inp('number', { min: '10', max: '100000', step: '0.01', placeholder: '0' });
+      form.appendChild(field('\u041f\u0440\u0438\u0432\u0438\u043b\u0435\u0433\u0438\u044f', priv));
+      form.appendChild(field('\u041a\u043e\u043b-\u0432\u043e \u043a\u043a', kk));
+      form.appendChild(field('\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435, 3\u201360 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432', title));
+      form.appendChild(field('\u041e\u043f\u0438\u0441\u0430\u043d\u0438\u0435', desc));
+      form.appendChild(field('\u0426\u0435\u043d\u0430, \u20b4', price));
+      form.appendChild(submitButton(function () {
+        var p = priv.value;
+        var k = kk.value === '' ? 0 : Number(kk.value);
+        var t = title.value.trim();
+        var pr = Number(price.value);
+        if (!p) return showErr('\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043f\u0440\u0438\u0432\u0438\u043b\u0435\u0433\u0438\u044e.');
+        if (!Number.isInteger(k) || k < 0 || k > 10000000) return showErr('\u041a\u043e\u043b-\u0432\u043e \u043a\u043a: \u0446\u0435\u043b\u043e\u0435 \u0447\u0438\u0441\u043b\u043e \u043e\u0442 0 \u0434\u043e 10 000 000.');
+        if (t.length < 3 || t.length > 60) return showErr('\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435: \u043e\u0442 3 \u0434\u043e 60 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432.');
+        if (!(pr >= 10 && pr <= 100000)) return showErr('\u0426\u0435\u043d\u0430: \u043e\u0442 10 \u0434\u043e 100 000 \u20b4.');
+        send({ kind: 'account', privilege: p, kk: k, title: t, description: desc.value.trim(), price: pr });
+      }));
+    }
+
+    function currencyForm() {
+      form.innerHTML = '';
+      clearMsg();
+      var amount = inp('number', { min: '1', step: 'any', placeholder: '10' });
+      var price = inp('number', { min: '0.01', max: '1000000', step: 'any', placeholder: '0.85' });
+      form.appendChild(field('\u041a\u043e\u043b\u0438\u0447\u0435\u0441\u0442\u0432\u043e \u043a\u043a', amount));
+      form.appendChild(field('\u0426\u0435\u043d\u0430 \u0437\u0430 1 \u043a\u043a, \u20b4', price));
+      form.appendChild(submitButton(function () {
+        var a = Number(amount.value);
+        var pr = Number(price.value);
+        if (!(a >= 1 && a <= 1000000000)) return showErr('\u041a\u043e\u043b\u0438\u0447\u0435\u0441\u0442\u0432\u043e \u043a\u043a: \u043e\u0442 1.');
+        if (!(pr >= 0.01 && pr <= 1000000)) return showErr('\u0426\u0435\u043d\u0430 \u0437\u0430 1 \u043a\u043a: \u043e\u0442 0.01 \u20b4.');
+        send({ kind: 'currency', amount: a, pricePerKk: pr });
+      }));
+    }
+
+    function pick(btn) {
+      bAcc.classList.toggle('on', btn === bAcc);
+      bCur.classList.toggle('on', btn === bCur);
+    }
+    bAcc.addEventListener('click', function () { pick(bAcc); accountForm(); });
+    bCur.addEventListener('click', function () { pick(bCur); currencyForm(); });
+    pick(bAcc);
+    accountForm();
+    return box;
+  }
+
+  if (sellMode) {
+    ['tabs', 'grid', 'note'].forEach(function (id) { document.getElementById(id).style.display = 'none'; });
+    document.querySelector('.tools').style.display = 'none';
+    var hdr = document.querySelector('header');
+    hdr.parentNode.insertBefore(buildSell(), hdr.nextSibling);
   }
 
   showSkeleton();
