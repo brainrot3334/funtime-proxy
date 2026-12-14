@@ -176,6 +176,18 @@
   textarea.finput { resize: vertical; }
   .smsg { min-height: 20px; margin-top: 10px; font-size: 13px; color: var(--muted); text-align: center; }
   .smsg.err { color: var(--pink); }
+  .ov { position: fixed; inset: 0; z-index: 50; background: rgba(4, 3, 10, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .pbox { position: relative; width: 100%; max-width: 420px; max-height: 80vh; overflow: auto; border-radius: 20px; padding: 20px 18px; background: #12101f; border: 1px solid var(--line); color: var(--text); }
+  .pclose { position: absolute; top: 8px; right: 12px; border: 0; background: transparent; color: var(--muted); font-size: 24px; cursor: pointer; }
+  .pname { font-size: 18px; font-weight: 800; margin: 0 26px 4px 0; }
+  .psub { font-size: 12px; color: var(--muted); margin: 0 0 14px; }
+  .pstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .pstat { border-radius: 12px; padding: 10px 6px; text-align: center; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); }
+  .pstat b { display: block; font-size: 16px; }
+  .pstat span { font-size: 11px; color: var(--muted); }
+  .prev { padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; display: flex; justify-content: space-between; color: var(--muted); }
+  .prev i { font-style: normal; color: #fbbf24; letter-spacing: 1px; }
+  .slink { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -277,7 +289,15 @@
     row.appendChild(price);
 
     var seller = el('div', 'seller', '\u043f\u0440\u043e\u0434\u0430\u0432\u0435\u0446');
-    seller.appendChild(el('b', null, String(it.seller)));
+    var sname = el('b', null, String(it.seller));
+    if (it.sk) {
+      sname.className = 'slink';
+      sname.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        openProfile(it.sk);
+      });
+    }
+    seller.appendChild(sname);
     row.appendChild(seller);
     c.appendChild(row);
 
@@ -289,6 +309,64 @@
     });
     c.appendChild(buy);
     return c;
+  }
+
+  function statBox(value, label) {
+    var b = el('div', 'pstat');
+    b.appendChild(el('b', null, value));
+    b.appendChild(el('span', null, label));
+    return b;
+  }
+
+  function openProfile(sk) {
+    var ov = el('div', 'ov');
+    var box = el('div', 'pbox');
+    var close = el('button', 'pclose', '\u00d7');
+    close.type = 'button';
+    close.addEventListener('click', function () { ov.remove(); });
+    ov.addEventListener('click', function (e) { if (e.target === ov) ov.remove(); });
+    var body = el('div', null, '\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043c \u043f\u0440\u043e\u0444\u0438\u043b\u044c...');
+    box.appendChild(close);
+    box.appendChild(body);
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+    if (!API_BASE) {
+      body.textContent = '\u041f\u0440\u043e\u0444\u0438\u043b\u044c \u043e\u0442\u043a\u0440\u043e\u0435\u0442\u0441\u044f, \u043a\u043e\u0433\u0434\u0430 \u043f\u043e\u044f\u0432\u0438\u0442\u0441\u044f \u0441\u0432\u044f\u0437\u044c \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043e\u043c.';
+      return;
+    }
+    fetch(API_BASE + '/api/seller?sk=' + encodeURIComponent(sk), { cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 404) throw new Error('nf');
+        if (!r.ok) throw new Error('bad');
+        return r.json();
+      })
+      .then(function (p) { renderProfile(body, p); })
+      .catch(function (e) {
+        body.textContent = e.message === 'nf' ? '\u041f\u0440\u043e\u0434\u0430\u0432\u0435\u0446 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d.' : '\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u043f\u0440\u043e\u0444\u0438\u043b\u044c.';
+      });
+  }
+
+  function renderProfile(body, p) {
+    body.textContent = '';
+    body.appendChild(el('div', 'pname', String(p.name)));
+    body.appendChild(el('div', 'psub', p.registered_at ? '\u041d\u0430 \u043f\u043b\u043e\u0449\u0430\u0434\u043a\u0435 \u0441 ' + p.registered_at : '\u0414\u0430\u0442\u0430 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438 \u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u0430'));
+    var stats = el('div', 'pstats');
+    stats.appendChild(statBox(String(p.deals), '\u0441\u0434\u0435\u043b\u043e\u043a'));
+    stats.appendChild(statBox(String(p.reviews), '\u043e\u0442\u0437\u044b\u0432\u043e\u0432'));
+    var hasRating = p.rating !== null && p.rating !== undefined;
+    stats.appendChild(statBox(hasRating ? String(p.rating) + ' \u2605' : '\u2014', hasRating ? '\u0440\u0435\u0439\u0442\u0438\u043d\u0433' : '\u043d\u0443\u0436\u043d\u043e 3 \u043e\u0442\u0437\u044b\u0432\u0430'));
+    body.appendChild(stats);
+    if (!p.recent || !p.recent.length) {
+      body.appendChild(el('div', 'psub', '\u041e\u0442\u0437\u044b\u0432\u043e\u0432 \u043f\u043e\u043a\u0430 \u043d\u0435\u0442.'));
+      return;
+    }
+    p.recent.forEach(function (r) {
+      var n = Math.max(0, Math.min(5, Number(r.stars) || 0));
+      var line = el('div', 'prev');
+      line.appendChild(el('i', null, '\u2605'.repeat(n)));
+      line.appendChild(el('span', null, '\u041f\u043e\u043a\u0443\u043f\u0430\u0442\u0435\u043b\u044c \u00b7 ' + new Date(r.created_at).toLocaleDateString('ru-RU')));
+      body.appendChild(line);
+    });
   }
 
   function render() {
@@ -342,13 +420,33 @@
     render();
   });
 
-  function load() {
-    // \u041f\u0430\u0440\u0430\u043c\u0435\u0442\u0440 \u043c\u0435\u043d\u044f\u0435\u0442\u0441\u044f \u0440\u0430\u0437 \u0432 \u043c\u0438\u043d\u0443\u0442\u0443, \u0447\u0442\u043e\u0431\u044b \u043d\u0435 \u043f\u043e\u043b\u0443\u0447\u0430\u0442\u044c \u0441\u0442\u0430\u0440\u0443\u044e \u043a\u043e\u043f\u0438\u044e \u0438\u0437 \u043a\u044d\u0448\u0430.
+  // \u0434\u0430\u043d\u043d\u044b\u0435: \u0441\u043d\u0430\u0447\u0430\u043b\u0430 \u0436\u0438\u0432\u043e\u0439 API (\u0430\u0434\u0440\u0435\u0441 \u0432 config.json), \u0435\u0441\u043b\u0438 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u0435\u043d, \u0442\u043e catalog.json
+  var API_BASE = '';
+
+  function loadFile() {
     var url = DATA_URL + '?t=' + Math.floor(Date.now() / 60000);
     return fetch(url, { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('bad status');
       return r.json();
     });
+  }
+
+  function load() {
+    return fetch('config.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('no config');
+        return r.json();
+      })
+      .then(function (c) {
+        if (!c || !c.api) throw new Error('no api');
+        API_BASE = c.api;
+        return fetch(API_BASE + '/api/catalog', { cache: 'no-store' });
+      })
+      .then(function (r) {
+        if (!r.ok) throw new Error('api status');
+        return r.json();
+      })
+      .catch(function () { return loadFile(); });
   }
 
   function updateCounts() {
@@ -475,6 +573,284 @@
     return box;
   }
 
+  // \u0440\u0430\u0437\u0434\u0435\u043b \u0443\u0441\u043b\u0443\u0433: \u0432\u0438\u0442\u0440\u0438\u043d\u0430 \u043e\u0434\u043e\u0431\u0440\u0435\u043d\u043d\u044b\u0445 \u0443\u0441\u043b\u0443\u0433, \u0432\u044b\u0441\u0442\u0430\u0432\u043b\u0435\u043d\u0438\u0435, \u043c\u043e\u0438 \u0443\u0441\u043b\u0443\u0433\u0438, \u043c\u043e\u0434\u0435\u0440\u0430\u0446\u0438\u044f \u0432\u043b\u0430\u0434\u0435\u043b\u044c\u0446\u0430
+  // \u0432\u0441\u0435 \u0437\u0430\u043f\u0440\u043e\u0441\u044b \u0438\u0434\u0443\u0442 \u0432 API \u0441 \u0437\u0430\u0433\u043e\u043b\u043e\u0432\u043a\u043e\u043c \u0432\u0445\u043e\u0434\u0430 Telegram (tg.initData), \u043f\u043e\u044d\u0442\u043e\u043c\u0443 \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442 \u0438 \u0438\u0437 \u043c\u0435\u043d\u044e \u00ab\u041c\u0430\u0440\u043a\u0435\u0442\u00bb
+  var SVC_ERR = {
+    NO_API: '\u041d\u0435\u0442 \u0441\u0432\u044f\u0437\u0438 \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043e\u043c. \u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u043f\u043e\u0437\u0436\u0435.',
+    AUTH: '\u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u041c\u0430\u0440\u043a\u0435\u0442 \u0438\u0437 \u0431\u043e\u0442\u0430, \u0447\u0442\u043e\u0431\u044b \u0432\u044b\u0441\u0442\u0430\u0432\u043b\u044f\u0442\u044c \u0443\u0441\u043b\u0443\u0433\u0438.',
+    TITLE: '\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435: \u043e\u0442 3 \u0434\u043e 60 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432.',
+    DESCRIPTION: '\u041e\u043f\u0438\u0441\u0430\u043d\u0438\u0435: \u043d\u0435 \u0431\u043e\u043b\u044c\u0448\u0435 600 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432.',
+    PRICE: '\u0426\u0435\u043d\u0430: \u043e\u0442 10 \u0434\u043e 100000 \u20b4.',
+    LIMIT: '\u041d\u0430 \u043c\u043e\u0434\u0435\u0440\u0430\u0446\u0438\u0438 \u0443\u0436\u0435 5 \u0432\u0430\u0448\u0438\u0445 \u0443\u0441\u043b\u0443\u0433. \u0414\u043e\u0436\u0434\u0438\u0442\u0435\u0441\u044c \u043e\u0442\u0432\u0435\u0442\u0430.',
+    FORBIDDEN: '\u041d\u0435\u0442 \u0434\u043e\u0441\u0442\u0443\u043f\u0430.',
+    NOT_PENDING: '\u042d\u0442\u0430 \u0443\u0441\u043b\u0443\u0433\u0430 \u0443\u0436\u0435 \u043f\u0440\u043e\u0432\u0435\u0440\u0435\u043d\u0430.',
+    NOT_FOUND: '\u0423\u0441\u043b\u0443\u0433\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430.'
+  };
+  var SVC_STATUS = { pending: '\u043d\u0430 \u043c\u043e\u0434\u0435\u0440\u0430\u0446\u0438\u0438', active: '\u043e\u043f\u0443\u0431\u043b\u0438\u043a\u043e\u0432\u0430\u043d\u0430', rejected: '\u043e\u0442\u043a\u043b\u043e\u043d\u0435\u043d\u0430' };
+
+  function svcErr(e) {
+    return SVC_ERR[e && e.message] || '\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0432\u044b\u043f\u043e\u043b\u043d\u0438\u0442\u044c. \u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u043f\u043e\u0437\u0436\u0435.';
+  }
+
+  function svcRequest(path, opts) {
+    opts = opts || {};
+    if (!API_BASE) return Promise.reject(new Error('NO_API'));
+    var headers = { 'X-Init-Data': (tg && tg.initData) || '' };
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    return fetch(API_BASE + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      cache: 'no-store'
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (!r.ok) {
+          var e = new Error(data && data.error ? data.error : 'HTTP');
+          e.status = r.status;
+          throw e;
+        }
+        return data;
+      });
+    });
+  }
+
+  var svcBox = el('section', 'sell');
+  svcBox.style.display = 'none';
+  var svcList = el('div', null);
+  var svcFormBox = el('section', 'sell');
+  svcFormBox.style.display = 'none';
+  var svcMine = el('section', 'sell');
+  var svcAdmin = el('section', 'sell');
+  svcAdmin.style.display = 'none';
+
+  function svcCard(it, i) {
+    var c = el('article', 'card');
+    c.style.setProperty('--d', (i * 70) + 'ms');
+    c.appendChild(el('span', 'badge', '\u0423\u0441\u043b\u0443\u0433\u0430'));
+    c.appendChild(el('div', 'title', String(it.title)));
+    c.appendChild(el('div', 'desc', String(it.description || '')));
+    var row = el('div', 'row');
+    var price = el('div', 'price', fmt(it.price));
+    price.appendChild(el('small', null, ' \u20b4'));
+    row.appendChild(price);
+    var seller = el('div', 'seller', '\u043f\u0440\u043e\u0434\u0430\u0432\u0435\u0446');
+    var sname = el('b', null, String(it.seller));
+    if (it.sk) {
+      sname.className = 'slink';
+      sname.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        openProfile(it.sk);
+      });
+    }
+    seller.appendChild(sname);
+    row.appendChild(seller);
+    c.appendChild(row);
+    var write = el('button', 'buy', '\u041d\u0430\u043f\u0438\u0441\u0430\u0442\u044c \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0443');
+    write.type = 'button';
+    write.addEventListener('click', function (ev) {
+      burst(ev.clientX, ev.clientY, 22);
+      if (it.contact && tg && tg.openTelegramLink) tg.openTelegramLink(it.contact);
+      else toast('\u0423 \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0430 \u043d\u0435\u0442 \u043d\u0438\u043a\u0430 \u0432 Telegram. \u041d\u0430\u043f\u0438\u0448\u0438\u0442\u0435 \u0447\u0435\u0440\u0435\u0437 \u0431\u043e\u0442\u0430.');
+    });
+    c.appendChild(write);
+    return c;
+  }
+
+  function loadServices() {
+    svcList.textContent = '';
+    if (!API_BASE) {
+      svcList.appendChild(el('div', 'smsg', '\u0423\u0441\u043b\u0443\u0433\u0438 \u043e\u0442\u043a\u0440\u043e\u044e\u0442\u0441\u044f, \u043a\u043e\u0433\u0434\u0430 \u043f\u043e\u044f\u0432\u0438\u0442\u0441\u044f \u0441\u0432\u044f\u0437\u044c \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043e\u043c.'));
+      return;
+    }
+    svcList.appendChild(el('div', 'smsg', '\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043c \u0443\u0441\u043b\u0443\u0433\u0438...'));
+    fetch(API_BASE + '/api/services', { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('bad');
+        return r.json();
+      })
+      .then(function (d) {
+        var items = (d && d.items) || [];
+        svcList.textContent = '';
+        if (!items.length) {
+          svcList.appendChild(el('div', 'smsg', '\u0423\u0441\u043b\u0443\u0433 \u043f\u043e\u043a\u0430 \u043d\u0435\u0442. \u0411\u0443\u0434\u044c\u0442\u0435 \u043f\u0435\u0440\u0432\u044b\u043c: \u0432\u044b\u0441\u0442\u0430\u0432\u0438\u0442\u0435 \u0441\u0432\u043e\u044e.'));
+          return;
+        }
+        items.forEach(function (it, i) { svcList.appendChild(svcCard(it, i)); });
+      })
+      .catch(function () {
+        svcList.textContent = '';
+        svcList.appendChild(el('div', 'smsg', '\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0443\u0441\u043b\u0443\u0433\u0438.'));
+      });
+  }
+
+  function buildSvcForm() {
+    var box = el('div', 'sform');
+    var tIn = inp('text', { maxlength: '60', placeholder: '\u041d\u0430\u043f\u0440\u0438\u043c\u0435\u0440: \u0444\u0430\u0440\u043c \u043a\u043a \u0434\u043e 1 \u043c\u043b\u043d' });
+    var dIn = el('textarea', 'finput');
+    dIn.rows = 4;
+    dIn.maxLength = 600;
+    dIn.placeholder = '\u0427\u0442\u043e \u0432\u0445\u043e\u0434\u0438\u0442, \u0441\u0440\u043e\u043a\u0438, \u043a\u0430\u043a \u043f\u0440\u043e\u0445\u043e\u0434\u0438\u0442 \u0441\u0434\u0435\u043b\u043a\u0430';
+    var pIn = inp('number', { min: '10', max: '100000', step: '1', placeholder: '\u0426\u0435\u043d\u0430, \u20b4' });
+    box.appendChild(field('\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435 (\u043e\u0442 3 \u0434\u043e 60 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432)', tIn));
+    box.appendChild(field('\u041e\u043f\u0438\u0441\u0430\u043d\u0438\u0435 (\u0434\u043e 600 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432)', dIn));
+    box.appendChild(field('\u0426\u0435\u043d\u0430, \u20b4 (\u043e\u0442 10 \u0434\u043e 100000)', pIn));
+    var msg = el('div', 'smsg', '');
+    var sendBtn = el('button', 'buy', '\u041e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c \u043d\u0430 \u043c\u043e\u0434\u0435\u0440\u0430\u0446\u0438\u044e');
+    sendBtn.type = 'button';
+    sendBtn.addEventListener('click', function () {
+      var title = tIn.value.trim();
+      var description = dIn.value.trim();
+      var price = Number(pIn.value);
+      msg.className = 'smsg';
+      if (title.length < 3 || title.length > 60) return showErr(SVC_ERR.TITLE);
+      if (description.length > 600) return showErr(SVC_ERR.DESCRIPTION);
+      if (!isFinite(price) || price < 10 || price > 100000) return showErr(SVC_ERR.PRICE);
+      sendBtn.disabled = true;
+      svcRequest('/api/services', { method: 'POST', body: { title: title, description: description, price: price } })
+        .then(function () {
+          msg.textContent = '\u0423\u0441\u043b\u0443\u0433\u0430 \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0430 \u043d\u0430 \u043c\u043e\u0434\u0435\u0440\u0430\u0446\u0438\u044e. \u041e\u0442\u0432\u0435\u0442 \u043f\u0440\u0438\u0434\u0451\u0442 \u0432 \u0431\u043e\u0442.';
+          tIn.value = '';
+          dIn.value = '';
+          pIn.value = '';
+          loadMine();
+        })
+        .catch(function (e) { showErr(svcErr(e)); })
+        .then(function () { sendBtn.disabled = false; });
+    });
+    function showErr(text) {
+      msg.className = 'smsg err';
+      msg.textContent = text;
+    }
+    box.appendChild(sendBtn);
+    box.appendChild(msg);
+    return box;
+  }
+
+  function loadMine() {
+    svcMine.textContent = '';
+    svcMine.appendChild(el('div', 'flabel', '\u041c\u043e\u0438 \u0443\u0441\u043b\u0443\u0433\u0438'));
+    var list = el('div', null);
+    svcMine.appendChild(list);
+    svcRequest('/api/services/mine')
+      .then(function (d) {
+        var items = (d && d.items) || [];
+        list.textContent = '';
+        if (!items.length) {
+          list.appendChild(el('div', 'smsg', '\u0412\u044b \u0435\u0449\u0451 \u043d\u0435 \u0432\u044b\u0441\u0442\u0430\u0432\u043b\u044f\u043b\u0438 \u0443\u0441\u043b\u0443\u0433\u0438.'));
+          return;
+        }
+        items.forEach(function (it) {
+          var line = el('div', 'prev');
+          line.appendChild(el('span', null, String(it.title)));
+          line.appendChild(el('span', null, SVC_STATUS[it.status] || String(it.status)));
+          list.appendChild(line);
+        });
+      })
+      .catch(function (e) {
+        list.textContent = '';
+        list.appendChild(el('div', 'smsg', svcErr(e)));
+      });
+  }
+
+  function adminCard(it) {
+    var box = el('div', 'prev');
+    box.style.display = 'block';
+    box.appendChild(el('div', 'title', String(it.title)));
+    box.appendChild(el('div', 'desc', String(it.description || '')));
+    box.appendChild(el('div', 'seller', fmt(it.price) + ' \u20b4 \u00b7 ' + String(it.seller)));
+    var btns = el('div', null);
+    btns.style.display = 'flex';
+    btns.style.gap = '8px';
+    btns.style.marginTop = '8px';
+    var okBtn = el('button', 'buy', '\u041e\u0434\u043e\u0431\u0440\u0438\u0442\u044c');
+    okBtn.type = 'button';
+    var noBtn = el('button', 'buy', '\u041e\u0442\u043a\u043b\u043e\u043d\u0438\u0442\u044c');
+    noBtn.type = 'button';
+    function act(action) {
+      okBtn.disabled = true;
+      noBtn.disabled = true;
+      svcRequest('/api/admin/services/moderate', { method: 'POST', body: { id: it.id, action: action } })
+        .then(function () {
+          loadAdmin();
+          loadServices();
+        })
+        .catch(function (e) {
+          toast(svcErr(e));
+          okBtn.disabled = false;
+          noBtn.disabled = false;
+        });
+    }
+    okBtn.addEventListener('click', function () { act('approve'); });
+    noBtn.addEventListener('click', function () { act('reject'); });
+    btns.appendChild(okBtn);
+    btns.appendChild(noBtn);
+    box.appendChild(btns);
+    return box;
+  }
+
+  function loadAdmin() {
+    svcAdmin.textContent = '';
+    svcAdmin.appendChild(el('div', 'flabel', '\u041c\u043e\u0434\u0435\u0440\u0430\u0446\u0438\u044f \u0443\u0441\u043b\u0443\u0433'));
+    var list = el('div', null);
+    svcAdmin.appendChild(list);
+    svcRequest('/api/admin/services')
+      .then(function (d) {
+        var items = (d && d.items) || [];
+        list.textContent = '';
+        if (!items.length) {
+          list.appendChild(el('div', 'smsg', '\u041d\u043e\u0432\u044b\u0445 \u0443\u0441\u043b\u0443\u0433 \u043d\u0435\u0442.'));
+          return;
+        }
+        items.forEach(function (it) { list.appendChild(adminCard(it)); });
+      })
+      .catch(function (e) {
+        list.textContent = '';
+        list.appendChild(el('div', 'smsg', svcErr(e)));
+      });
+  }
+
+  // \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442 \u0440\u0430\u0437\u0434\u0435\u043b: \u0441\u043f\u0438\u0441\u043e\u043a \u0432\u0441\u0435\u0433\u0434\u0430, \u00ab\u041c\u043e\u0438 \u0443\u0441\u043b\u0443\u0433\u0438\u00bb \u0438 \u043c\u043e\u0434\u0435\u0440\u0430\u0446\u0438\u044f \u0442\u043e\u043b\u044c\u043a\u043e \u043f\u0440\u0438 \u0432\u0445\u043e\u0434\u0435 \u0447\u0435\u0440\u0435\u0437 Telegram
+  function refreshSvc() {
+    loadServices();
+    if (!API_BASE) return;
+    loadMine();
+    svcRequest('/api/me')
+      .then(function (me) {
+        if (me && me.is_admin) {
+          svcAdmin.style.display = '';
+          loadAdmin();
+        } else {
+          svcAdmin.style.display = 'none';
+        }
+      })
+      .catch(function () { svcAdmin.style.display = 'none'; });
+  }
+
+  var svcAddBtn = el('button', 'buy', '\u2795 \u0412\u044b\u0441\u0442\u0430\u0432\u0438\u0442\u044c \u0443\u0441\u043b\u0443\u0433\u0443');
+  svcAddBtn.type = 'button';
+  svcAddBtn.style.margin = '12px 0 0';
+  svcAddBtn.addEventListener('click', function () {
+    var open = svcFormBox.style.display === 'none';
+    svcFormBox.style.display = open ? '' : 'none';
+    if (open && svcFormBox.scrollIntoView) svcFormBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  svcFormBox.appendChild(buildSvcForm());
+
+  svcBox.appendChild(svcList);
+  svcBox.appendChild(svcAddBtn);
+  svcBox.appendChild(svcFormBox);
+  svcBox.appendChild(svcMine);
+  svcBox.appendChild(svcAdmin);
+
+  var svcBtn = el('button', 'buy', '\u0423\u0441\u043b\u0443\u0433\u0438');
+  svcBtn.type = 'button';
+  svcBtn.style.margin = '8px 0 0';
+  svcBtn.addEventListener('click', function () {
+    var open = svcBox.style.display === 'none';
+    svcBox.style.display = open ? '' : 'none';
+    if (open) refreshSvc();
+  });
+
   // \u0432\u0438\u0442\u0440\u0438\u043d\u0430 \u0432\u0441\u0435\u0433\u0434\u0430 \u043d\u0430 \u043c\u0435\u0441\u0442\u0435; \u0444\u043e\u0440\u043c\u0430 \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442\u0441\u044f \u043a\u043d\u043e\u043f\u043a\u043e\u0439 \u043d\u0430\u0434 \u043d\u0435\u0439 (\u0438 \u0441\u0440\u0430\u0437\u0443, \u0435\u0441\u043b\u0438 \u043f\u0440\u0438\u0448\u043b\u0438 \u043f\u043e /sell)
   var hdr = document.querySelector('header');
   var sellBox = buildSell();
@@ -483,12 +859,20 @@
   sellBtn.type = 'button';
   sellBtn.style.margin = '12px 0 0';
   sellBtn.addEventListener('click', function () {
+    // \u043e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c \u0444\u043e\u0440\u043c\u0443 \u043c\u043e\u0436\u043d\u043e \u0442\u043e\u043b\u044c\u043a\u043e \u0438\u0437 \u043a\u043d\u043e\u043f\u043a\u0438 /sell \u0432 \u0447\u0430\u0442\u0435 \u0441 \u0431\u043e\u0442\u043e\u043c; \u0438\u0437 \u0432\u0438\u0442\u0440\u0438\u043d\u044b \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u043c \u0447\u0430\u0442
+    if (!sellMode) {
+      toast('\u0412\u044b\u0441\u0442\u0430\u0432\u0438\u0442\u044c \u043c\u043e\u0436\u043d\u043e \u0432 \u0431\u043e\u0442\u0435: \u043d\u0430\u0436\u043c\u0438\u0442\u0435 /sell');
+      setTimeout(function () { if (tg && tg.openTelegramLink) tg.openTelegramLink(BOT_LINK); }, 1200);
+      return;
+    }
     var open = sellBox.style.display === 'none';
     sellBox.style.display = open ? '' : 'none';
     if (open && sellBox.scrollIntoView) sellBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   hdr.parentNode.insertBefore(sellBtn, hdr.nextSibling);
   hdr.parentNode.insertBefore(sellBox, sellBtn.nextSibling);
+  hdr.parentNode.insertBefore(svcBtn, sellBox.nextSibling);
+  hdr.parentNode.insertBefore(svcBox, svcBtn.nextSibling);
 
   showSkeleton();
   load().then(function (d) {
@@ -634,4 +1018,3 @@
 </script>
 </body>
 </html>
-
