@@ -188,10 +188,24 @@
   .prev { padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; display: flex; justify-content: space-between; color: var(--muted); }
   .prev i { font-style: normal; color: #fbbf24; letter-spacing: 1px; }
   .slink { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
-  .tabs { grid-template-columns: 1fr 1fr 1fr; }
-  .ind { width: calc(33.333% - 4px); }
+  .tabs { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .tabs .tab { font-size: 13px; padding: 11px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ind { width: calc(25% - 4px); }
   .tabs[data-tab="services"] .ind { transform: translateX(200%); }
+  .tabs[data-tab="chats"] .ind { transform: translateX(300%); }
   .rate { font-size: 12px; color: #fbbf24; margin-top: 6px; }
+  .chatlist { display: grid; gap: 8px; margin-top: 10px; }
+  .chatrow { display: block; width: 100%; text-align: left; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; font-family: inherit; }
+  .chatrow .ct { font-weight: 800; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .chatrow .cm { font-size: 12px; color: var(--muted); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badge2 { min-width: 20px; padding: 2px 7px; border-radius: 999px; background: var(--violet); color: #fff; font-size: 11px; text-align: center; }
+  .chthread { display: flex; flex-direction: column; gap: 8px; max-height: 50vh; overflow: auto; padding: 8px 2px; }
+  .bub { max-width: 80%; padding: 8px 11px; border-radius: 14px; font-size: 14px; white-space: pre-wrap; word-break: break-word; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); }
+  .bub.mine { align-self: flex-end; background: linear-gradient(135deg, var(--violet), var(--indigo)); border-color: transparent; color: #fff; }
+  .bub small { display: block; font-size: 10px; opacity: 0.7; margin-top: 3px; }
+  .composer { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+  .composer .finput { flex: 1; min-width: 0; }
+  .composer .buy { margin: 0; width: auto; padding: 0 16px; flex: 0 0 auto; }
   :root { --bg: #070607; --violet: #e0172b; --indigo: #7d0a16; --cyan: #ff4d4d; --pink: #ff8a8a; --panel: rgba(255, 255, 255, 0.035); --line: rgba(255, 60, 70, 0.2); --text: #fff5f5; --muted: #a88f92; }
   .ind { box-shadow: 0 6px 24px -6px #e0172b; }
   .finput:focus { box-shadow: 0 0 0 4px rgba(224, 23, 43, 0.22); }
@@ -218,6 +232,7 @@
     <button class="tab" role="tab" data-tab="p2p" aria-selected="true">P2P &#1088;&#1099;&#1085;&#1086;&#1082;</button>
     <button class="tab" role="tab" data-tab="accounts" aria-selected="false">&#1040;&#1082;&#1082;&#1072;&#1091;&#1085;&#1090;&#1099;</button>
     <button class="tab" role="tab" data-tab="services" aria-selected="false">&#1059;&#1089;&#1083;&#1091;&#1075;&#1080;</button>
+    <button class="tab" role="tab" data-tab="chats" aria-selected="false">&#1057;&#1086;&#1086;&#1073;&#1097;&#1077;&#1085;&#1080;&#1103;</button>
   </div>
 
   <div class="tools">
@@ -375,10 +390,16 @@
     }
     p.recent.forEach(function (r) {
       var n = Math.max(0, Math.min(5, Number(r.stars) || 0));
-      var line = el('div', 'prev');
-      line.appendChild(el('i', null, '\u2605'.repeat(n)));
-      line.appendChild(el('span', null, '\u041f\u043e\u043a\u0443\u043f\u0430\u0442\u0435\u043b\u044c \u00b7 ' + new Date(r.created_at).toLocaleDateString('ru-RU')));
-      body.appendChild(line);
+      var wrap = el('div', 'prev');
+      wrap.style.display = 'block';
+      var top = el('div', null);
+      top.style.display = 'flex';
+      top.style.justifyContent = 'space-between';
+      top.appendChild(el('i', null, '\u2605'.repeat(n)));
+      top.appendChild(el('span', null, '\u041f\u043e\u043a\u0443\u043f\u0430\u0442\u0435\u043b\u044c \u00b7 ' + new Date(r.created_at).toLocaleDateString('ru-RU')));
+      wrap.appendChild(top);
+      if (r.text) wrap.appendChild(el('div', 'desc', String(r.text)));
+      body.appendChild(wrap);
     });
   }
 
@@ -467,6 +488,7 @@
     Array.prototype.forEach.call(tabs.querySelectorAll('.tab'), function (b) {
       var name = b.getAttribute('data-tab');
 if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438'; return; }
+      if (name === 'chats') { b.textContent = '\u0421\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f'; return; }
       var label = name === 'p2p' ? 'P2P \u0440\u044b\u043d\u043e\u043a' : '\u0410\u043a\u043a\u0430\u0443\u043d\u0442\u044b';
       var count = (d[name] || []).length;
       b.textContent = state.data ? label + ' \u00b7 ' + count : label;
@@ -475,8 +497,6 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
 
   // ---- \u0432\u044b\u0441\u0442\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u0438\u0437 \u043c\u0438\u043d\u0438-\u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u044f: \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442\u0441\u044f \u043a\u043d\u043e\u043f\u043a\u043e\u0439 \u00ab\u0412\u044b\u0441\u0442\u0430\u0432\u0438\u0442\u044c\u00bb \u0432 \u0431\u043e\u0442\u0435 ----
   var PRIVS = ['\u0413\u0435\u0440\u0446\u043e\u0433', '\u041a\u043d\u044f\u0437\u044c', '\u041f\u0440\u0438\u043d\u0446', '\u0422\u0438\u0442\u0430\u043d', '\u042d\u043b\u0438\u0442\u0430', '\u0413\u043b\u0430\u0432\u0430', '\u0421\u043a\u0432\u0438\u0434', '\u0410\u0441\u043f\u0438\u0434', '\u0413\u0435\u0440\u043e\u0439', '\u0421\u0442\u0440\u0430\u0436', '\u0411\u0430\u0440\u043e\u043d'];
-  var sellMode = new URLSearchParams(window.location.search).get('mode') === 'sell';
-
   function field(label, input) {
     var w = el('label', 'field');
     w.appendChild(el('span', 'flabel', label));
@@ -490,6 +510,53 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
     return i;
   }
 
+  // \u0444\u043e\u0442\u043e \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u0430: JPG, PNG \u0438\u043b\u0438 WebP \u0434\u043e 2 \u041c\u0411; \u0432 API \u0443\u0445\u043e\u0434\u0438\u0442 \u043a\u0430\u043a data-URL
+  function readPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      var okTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!file || okTypes.indexOf(file.type) < 0 || file.size > 2 * 1024 * 1024) return reject(new Error('BAD_PHOTO'));
+      var fr = new FileReader();
+      fr.onload = function () { resolve(String(fr.result)); };
+      fr.onerror = function () { reject(new Error('BAD_PHOTO')); };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  // \u0432\u0438\u0442\u0440\u0438\u043d\u0430 \u043f\u043e\u0441\u043b\u0435 \u0432\u044b\u0441\u0442\u0430\u0432\u043b\u0435\u043d\u0438\u044f \u0438\u043b\u0438 \u0441\u043d\u044f\u0442\u0438\u044f: \u0441\u0432\u0435\u0436\u0438\u0435 \u0434\u0430\u043d\u043d\u044b\u0435 \u0438\u0437 API
+  function refreshCatalog() {
+    load().then(function (d) {
+      state.data = d;
+      updateCounts();
+      render();
+    }).catch(function () {});
+  }
+
+  function closeOverlays() {
+    Array.prototype.forEach.call(document.querySelectorAll('.ov'), function (n) { n.remove(); });
+  }
+
+  var LOT_STATUS_TEXT = { active: '\u0432 \u043f\u0440\u043e\u0434\u0430\u0436\u0435', sold: '\u043f\u0440\u043e\u0434\u0430\u043d', withdrawn: '\u0441\u043d\u044f\u0442', rejected: '\u043e\u0442\u043a\u043b\u043e\u043d\u0451\u043d', pending: '\u043d\u0430 \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0435' };
+  var OFFER_STATUS_TEXT = { active: '\u0432 \u043f\u0440\u043e\u0434\u0430\u0436\u0435', paused: '\u043d\u0430 \u043f\u0430\u0443\u0437\u0435', cancelled: '\u0441\u043d\u044f\u0442\u043e', closed: '\u0437\u0430\u043a\u0440\u044b\u0442\u043e' };
+
+  // \u0441\u0442\u0440\u043e\u043a\u0430 \u0432 \u00ab\u041c\u043e\u0438 \u043e\u0431\u044a\u044f\u0432\u043b\u0435\u043d\u0438\u044f\u00bb: \u043d\u0430\u0437\u0432\u0430\u043d\u0438\u0435, \u0443\u0441\u043b\u043e\u0432\u0438\u044f, \u0441\u0442\u0430\u0442\u0443\u0441 \u0438 \u043a\u043d\u043e\u043f\u043a\u0438 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0439
+  function sellRow(title, sub, status, buttons) {
+    var line = el('div', 'prev');
+    line.style.display = 'block';
+    line.appendChild(el('div', 'title', title));
+    line.appendChild(el('div', 'desc', sub + ' \u00b7 ' + status));
+    if (buttons.length) {
+      var row = el('div', null);
+      row.style.display = 'flex';
+      row.style.gap = '8px';
+      row.style.flexWrap = 'wrap';
+      row.style.marginTop = '8px';
+      buttons.forEach(function (b) { row.appendChild(b); });
+      line.appendChild(row);
+    }
+    return line;
+  }
+
+  // \u0432\u044b\u0441\u0442\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u043f\u0440\u044f\u043c\u043e \u0432 \u043c\u0438\u043d\u0438-\u0430\u043f\u043f\u0435: \u0430\u043a\u043a\u0430\u0443\u043d\u0442 (\u0441 \u0444\u043e\u0442\u043e \u0438 \u0434\u0430\u043d\u043d\u044b\u043c\u0438 \u0434\u043b\u044f \u0432\u0445\u043e\u0434\u0430) \u0438\u043b\u0438 \u043a\u043a \u0432 P2P-\u043e\u0431\u044a\u044f\u0432\u043b\u0435\u043d\u0438\u0438
   function buildSell() {
     var box = el('section', 'sell');
     var kinds = el('div', 'kinds');
@@ -503,24 +570,81 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
 
     var form = el('div', 'sform');
     var msg = el('div', 'smsg');
+    var mineBox = el('div', null);
+    mineBox.style.marginTop = '16px';
     box.appendChild(form);
     box.appendChild(msg);
+    box.appendChild(mineBox);
 
     function showErr(t) { msg.className = 'smsg err'; msg.textContent = t; }
+    function showOk(t) { msg.className = 'smsg'; msg.textContent = t; }
     function clearMsg() { msg.className = 'smsg'; msg.textContent = ''; }
 
-    function send(payload) {
-      if (!tg || !tg.sendData) return showErr('\u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0443 \u043a\u043d\u043e\u043f\u043a\u043e\u0439 \u00ab\u0412\u044b\u0441\u0442\u0430\u0432\u0438\u0442\u044c\u00bb \u0432 \u0431\u043e\u0442\u0435.');
-      var text = JSON.stringify(payload);
-      if (text.length > 4000) return showErr('\u0422\u0435\u043a\u0441\u0442 \u0441\u043b\u0438\u0448\u043a\u043e\u043c \u0434\u043b\u0438\u043d\u043d\u044b\u0439. \u0421\u043e\u043a\u0440\u0430\u0442\u0438\u0442\u0435 \u043e\u043f\u0438\u0441\u0430\u043d\u0438\u0435.');
-      try { tg.sendData(text); } catch (e) { showErr('\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c. \u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0443 \u043a\u043d\u043e\u043f\u043a\u043e\u0439 \u00ab\u0412\u044b\u0441\u0442\u0430\u0432\u0438\u0442\u044c\u00bb \u0432 \u0431\u043e\u0442\u0435.'); }
+    // \u043a\u043d\u043e\u043f\u043a\u0430 \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u044f\u0435\u0442 \u0434\u0430\u043d\u043d\u044b\u0435 \u0432 API; \u043e\u0448\u0438\u0431\u043a\u0438 \u0432\u044b\u0432\u043e\u0434\u044f\u0442\u0441\u044f \u043f\u043e\u0434 \u0444\u043e\u0440\u043c\u043e\u0439
+    function submitButton(label, onClick) {
+      var go = el('button', 'buy', label);
+      go.type = 'button';
+      go.addEventListener('click', function () {
+        if (!canTrade()) return showErr('\u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u041c\u0430\u0440\u043a\u0435\u0442 \u0438\u0437 \u0431\u043e\u0442\u0430, \u0447\u0442\u043e\u0431\u044b \u0432\u044b\u0441\u0442\u0430\u0432\u043b\u044f\u0442\u044c.');
+        go.disabled = true;
+        Promise.resolve()
+          .then(onClick)
+          .catch(function (e) { showErr(tradeErr(e)); })
+          .then(function () { go.disabled = false; });
+      });
+      return go;
     }
 
-    function submitButton(onClick) {
-      var go = el('button', 'buy', '\u041e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c \u0431\u043e\u0442\u0443');
-      go.type = 'button';
-      go.addEventListener('click', onClick);
-      return go;
+    function offerBtn(label, offerId, action) {
+      return actBtn(label, function () {
+        return svcRequest('/api/sell/p2p/status', { method: 'POST', body: { offerId: offerId, action: action } });
+      }, afterSell);
+    }
+
+    // \u0441\u043f\u0438\u0441\u043e\u043a \u0441\u0432\u043e\u0438\u0445 \u043b\u043e\u0442\u043e\u0432 \u0438 P2P-\u043e\u0431\u044a\u044f\u0432\u043b\u0435\u043d\u0438\u0439 \u0441 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044f\u043c\u0438
+    function loadSellMine() {
+      mineBox.textContent = '';
+      mineBox.appendChild(el('div', 'flabel', '\u041c\u043e\u0438 \u043e\u0431\u044a\u044f\u0432\u043b\u0435\u043d\u0438\u044f'));
+      if (!canTrade()) {
+        mineBox.appendChild(el('div', 'smsg err', '\u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u041c\u0430\u0440\u043a\u0435\u0442 \u0438\u0437 \u0431\u043e\u0442\u0430, \u0447\u0442\u043e\u0431\u044b \u0432\u0438\u0434\u0435\u0442\u044c \u0441\u0432\u043e\u0438 \u043e\u0431\u044a\u044f\u0432\u043b\u0435\u043d\u0438\u044f.'));
+        return;
+      }
+      var list = el('div', null, '\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043c...');
+      mineBox.appendChild(list);
+      svcRequest('/api/sell/mine').then(function (d) {
+        list.textContent = '';
+        var accs = (d && d.accounts) || [];
+        var offs = (d && d.offers) || [];
+        if (!accs.length && !offs.length) {
+          list.appendChild(el('div', 'smsg', '\u041f\u043e\u043a\u0430 \u043f\u0443\u0441\u0442\u043e. \u0412\u044b\u0441\u0442\u0430\u0432\u0438\u0442\u0435 \u0430\u043a\u043a\u0430\u0443\u043d\u0442 \u0438\u043b\u0438 \u043a\u043a.'));
+          return;
+        }
+        accs.forEach(function (a) {
+          var btns = [];
+          if (a.status === 'active') {
+            btns.push(actBtn('\u0421\u043d\u044f\u0442\u044c \u0441 \u043f\u0440\u043e\u0434\u0430\u0436\u0438', function () {
+              return svcRequest('/api/sell/account/withdraw', { method: 'POST', body: { id: a.id } });
+            }, afterSell));
+          }
+          list.appendChild(sellRow(String(a.title), '\u0410\u043a\u043a\u0430\u0443\u043d\u0442 ' + String(a.privilege || '') + ' \u00b7 ' + fmt(a.price) + ' \u20b4', LOT_STATUS_TEXT[a.status] || a.status, btns));
+        });
+        offs.forEach(function (o) {
+          var btns = [];
+          if (o.status === 'active') btns.push(offerBtn('\u041f\u0430\u0443\u0437\u0430', o.id, 'pause'));
+          if (o.status === 'paused') btns.push(offerBtn('\u0412\u043e\u0437\u043e\u0431\u043d\u043e\u0432\u0438\u0442\u044c', o.id, 'resume'));
+          if (o.status === 'active' || o.status === 'paused') btns.push(offerBtn('\u0421\u043d\u044f\u0442\u044c', o.id, 'cancel'));
+          var sub = '\u043f\u043e ' + fmt(o.price_per_kk) + ' \u20b4 \u0437\u0430 \u043a\u043a' + (o.active_trades ? ' \u00b7 \u0441\u0434\u0435\u043b\u043e\u043a \u0432 \u0440\u0430\u0431\u043e\u0442\u0435: ' + o.active_trades : '');
+          list.appendChild(sellRow('P2P: ' + fmt(o.remaining_amount) + ' \u0438\u0437 ' + fmt(o.total_amount) + ' \u043a\u043a', sub, OFFER_STATUS_TEXT[o.status] || o.status, btns));
+        });
+      }).catch(function (e) {
+        list.textContent = '';
+        list.appendChild(el('div', 'smsg err', tradeErr(e)));
+      });
+    }
+
+    function afterSell() {
+      loadSellMine();
+      refreshCatalog();
     }
 
     function accountForm() {
@@ -542,21 +666,39 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
       desc.maxLength = 600;
       desc.placeholder = '\u041d\u0435\u043e\u0431\u044f\u0437\u0430\u0442\u0435\u043b\u044c\u043d\u043e';
       var price = inp('number', { min: '0.1', max: '100000', step: '0.01', placeholder: '0' });
+      var secret = el('textarea', 'finput');
+      secret.rows = 2;
+      secret.maxLength = 1000;
+      secret.placeholder = '\u041b\u043e\u0433\u0438\u043d \u0438 \u043f\u0430\u0440\u043e\u043b\u044c. \u041f\u043e\u043a\u0443\u043f\u0430\u0442\u0435\u043b\u044c \u0443\u0432\u0438\u0434\u0438\u0442 \u0438\u0445 \u0441\u0440\u0430\u0437\u0443 \u043f\u043e\u0441\u043b\u0435 \u043e\u043f\u043b\u0430\u0442\u044b';
+      var photo = inp('file', { accept: 'image/jpeg,image/png,image/webp' });
       form.appendChild(field('\u041f\u0440\u0438\u0432\u0438\u043b\u0435\u0433\u0438\u044f', priv));
       form.appendChild(field('\u041a\u043e\u043b-\u0432\u043e \u043a\u043a', kk));
       form.appendChild(field('\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435, 3\u201360 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432', title));
       form.appendChild(field('\u041e\u043f\u0438\u0441\u0430\u043d\u0438\u0435', desc));
       form.appendChild(field('\u0426\u0435\u043d\u0430, \u20b4', price));
-      form.appendChild(submitButton(function () {
+      form.appendChild(field('\u0414\u0430\u043d\u043d\u044b\u0435 \u0434\u043b\u044f \u0432\u0445\u043e\u0434\u0430 (\u0445\u0440\u0430\u043d\u044f\u0442\u0441\u044f \u0437\u0430\u0448\u0438\u0444\u0440\u043e\u0432\u0430\u043d\u043d\u043e, \u0432 \u043a\u0430\u0442\u0430\u043b\u043e\u0433\u0435 \u043d\u0435 \u0432\u0438\u0434\u043d\u044b)', secret));
+      form.appendChild(field('\u0424\u043e\u0442\u043e \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u0430 (JPG, PNG \u0438\u043b\u0438 WebP \u0434\u043e 2 \u041c\u0411)', photo));
+      form.appendChild(submitButton('\u0412\u044b\u0441\u0442\u0430\u0432\u0438\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442', function () {
         var p = priv.value;
         var k = kk.value === '' ? 0 : Number(kk.value);
         var t = title.value.trim();
         var pr = Number(price.value);
+        var sec = secret.value.trim();
         if (!p) return showErr('\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043f\u0440\u0438\u0432\u0438\u043b\u0435\u0433\u0438\u044e.');
         if (!Number.isInteger(k) || k < 0 || k > 10000000) return showErr('\u041a\u043e\u043b-\u0432\u043e \u043a\u043a: \u0446\u0435\u043b\u043e\u0435 \u0447\u0438\u0441\u043b\u043e \u043e\u0442 0 \u0434\u043e 10 000 000.');
         if (t.length < 3 || t.length > 60) return showErr('\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435: \u043e\u0442 3 \u0434\u043e 60 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432.');
         if (!(pr >= 0.1 && pr <= 100000)) return showErr('\u0426\u0435\u043d\u0430: \u043e\u0442 0.1 \u0434\u043e 100 000 \u20b4.');
-        send({ kind: 'account', privilege: p, kk: k, title: t, description: desc.value.trim(), price: pr });
+        if (!sec) return showErr('\u0423\u043a\u0430\u0436\u0438\u0442\u0435 \u0434\u0430\u043d\u043d\u044b\u0435 \u0434\u043b\u044f \u0432\u0445\u043e\u0434\u0430.');
+        return readPhoto(photo.files && photo.files[0]).then(function (dataUrl) {
+          return svcRequest('/api/sell/account', {
+            method: 'POST',
+            body: { privilege: p, kk: k, title: t, description: desc.value.trim(), price: pr, secret: sec, photo: dataUrl }
+          });
+        }).then(function () {
+          accountForm();
+          showOk('\u0410\u043a\u043a\u0430\u0443\u043d\u0442 \u0432\u044b\u0441\u0442\u0430\u0432\u043b\u0435\u043d \u0438 \u0443\u0436\u0435 \u0432 \u043f\u0440\u043e\u0434\u0430\u0436\u0435.');
+          afterSell();
+        });
       }));
     }
 
@@ -567,12 +709,17 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
       var price = inp('number', { min: '0.1', max: '1000000', step: 'any', placeholder: '0.85' });
       form.appendChild(field('\u041a\u043e\u043b\u0438\u0447\u0435\u0441\u0442\u0432\u043e \u043a\u043a', amount));
       form.appendChild(field('\u0426\u0435\u043d\u0430 \u0437\u0430 1 \u043a\u043a, \u20b4', price));
-      form.appendChild(submitButton(function () {
+      form.appendChild(el('div', 'psub', '\u041a\u043e\u043c\u0438\u0441\u0441\u0438\u044f 10%: \u043f\u0440\u043e\u0434\u0430\u0432\u0435\u0446 \u043f\u043e\u043b\u0443\u0447\u0430\u0435\u0442 90% \u043e\u0442 \u0441\u0443\u043c\u043c\u044b \u0441\u0434\u0435\u043b\u043a\u0438.'));
+      form.appendChild(submitButton('\u0412\u044b\u0441\u0442\u0430\u0432\u0438\u0442\u044c \u043a\u043a \u0432 \u043f\u0440\u043e\u0434\u0430\u0436\u0443', function () {
         var a = Number(amount.value);
         var pr = Number(price.value);
         if (!(a >= 1 && a <= 1000000000)) return showErr('\u041a\u043e\u043b\u0438\u0447\u0435\u0441\u0442\u0432\u043e \u043a\u043a: \u043e\u0442 1.');
         if (!(pr >= 0.1 && pr <= 1000000)) return showErr('\u0426\u0435\u043d\u0430 \u0437\u0430 1 \u043a\u043a: \u043e\u0442 0.1 \u20b4.');
-        send({ kind: 'currency', amount: a, pricePerKk: pr });
+        return svcRequest('/api/sell/p2p', { method: 'POST', body: { amount: a, pricePerKk: pr } }).then(function () {
+          currencyForm();
+          showOk('\u041e\u0431\u044a\u044f\u0432\u043b\u0435\u043d\u0438\u0435 \u043e\u043f\u0443\u0431\u043b\u0438\u043a\u043e\u0432\u0430\u043d\u043e \u0438 \u0443\u0436\u0435 \u0432 \u043f\u0440\u043e\u0434\u0430\u0436\u0435.');
+          afterSell();
+        });
       }));
     }
 
@@ -582,6 +729,7 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
     }
     bAcc.addEventListener('click', function () { pick(bAcc); accountForm(); });
     bCur.addEventListener('click', function () { pick(bCur); currencyForm(); });
+    box.reloadMine = loadSellMine;
     pick(bAcc);
     accountForm();
     return box;
@@ -666,8 +814,7 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
     write.type = 'button';
     write.addEventListener('click', function (ev) {
       burst(ev.clientX, ev.clientY, 22);
-      if (it.contact && tg && tg.openTelegramLink) tg.openTelegramLink(it.contact);
-      else toast('\u0423 \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0430 \u043d\u0435\u0442 \u043d\u0438\u043a\u0430 \u0432 Telegram. \u041d\u0430\u043f\u0438\u0448\u0438\u0442\u0435 \u0447\u0435\u0440\u0435\u0437 \u0431\u043e\u0442\u0430.');
+      openChatFor('q', it.id);
     });
     c.appendChild(write);
     return c;
@@ -791,17 +938,21 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
   svcBox.appendChild(svcFormBox);
   svcBox.appendChild(svcMine);
 
-  // \u0432\u043a\u043b\u0430\u0434\u043a\u0430 \u00ab\u0423\u0441\u043b\u0443\u0433\u0438\u00bb \u043f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u0435\u0442 \u0440\u0430\u0437\u0434\u0435\u043b \u0432\u043c\u0435\u0441\u0442\u043e \u0441\u0435\u0442\u043a\u0438 \u043b\u043e\u0442\u043e\u0432
-  function showServicesView(on) {
-    svcBox.style.display = on ? '' : 'none';
-    grid.style.display = on ? 'none' : '';
-    note.style.display = on ? 'none' : '';
-    document.querySelector('.tools').style.display = on ? 'none' : '';
-    if (on) refreshSvc();
+  // \u0432\u043a\u043b\u0430\u0434\u043a\u0438 \u00ab\u0423\u0441\u043b\u0443\u0433\u0438\u00bb \u0438 \u00ab\u0421\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f\u00bb \u043f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u044e\u0442 \u0441\u0432\u043e\u0439 \u0440\u0430\u0437\u0434\u0435\u043b \u0432\u043c\u0435\u0441\u0442\u043e \u0441\u0435\u0442\u043a\u0438 \u043b\u043e\u0442\u043e\u0432
+  function showTabView(name) {
+    var pane = name === 'services' || name === 'chats';
+    svcBox.style.display = name === 'services' ? '' : 'none';
+    chatBox.style.display = name === 'chats' ? '' : 'none';
+    grid.style.display = pane ? 'none' : '';
+    note.style.display = pane ? 'none' : '';
+    document.querySelector('.tools').style.display = pane ? 'none' : '';
+    if (name !== 'chats') stopChatPoll();
+    if (name === 'services') refreshSvc();
+    if (name === 'chats') refreshChats();
   }
   tabs.addEventListener('click', function (e) {
     var t = e.target.closest('.tab');
-    if (t) showServicesView(t.getAttribute('data-tab') === 'services');
+    if (t) showTabView(t.getAttribute('data-tab'));
   });
 
   // \u043f\u043e\u043a\u0443\u043f\u043a\u0430 \u0438 \u0441\u0434\u0435\u043b\u043a\u0438 \u0432 \u043c\u0438\u043d\u0438-\u0430\u043f\u043f\u0435: \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u0435, \u043e\u043f\u043b\u0430\u0442\u0430 \u0441 \u0431\u0430\u043b\u0430\u043d\u0441\u0430, \u043c\u043e\u0438 \u0441\u0434\u0435\u043b\u043a\u0438, \u043e\u0442\u0437\u044b\u0432\u044b
@@ -809,7 +960,7 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
   var TRADE_ERR = {
     NOT_READY: '\u041f\u043e\u043a\u0443\u043f\u043a\u0430 \u0432\u0440\u0435\u043c\u0435\u043d\u043d\u043e \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0430. \u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u043f\u043e\u0437\u0436\u0435.',
     NOT_AVAILABLE: '\u041b\u043e\u0442 \u0443\u0436\u0435 \u043f\u0440\u043e\u0434\u0430\u043d \u0438\u043b\u0438 \u0441\u043d\u044f\u0442.',
-    OWN_LISTING: '\u041d\u0435\u043b\u044c\u0437\u044f \u043a\u0443\u043f\u0438\u0442\u044c \u0441\u0432\u043e\u0439 \u043b\u043e\u0442.',
+    OWN_LISTING: '\u042d\u0442\u043e \u0432\u0430\u0448\u0435 \u043e\u0431\u044a\u044f\u0432\u043b\u0435\u043d\u0438\u0435.',
     OWN_OFFER: '\u041d\u0435\u043b\u044c\u0437\u044f \u043a\u0443\u043f\u0438\u0442\u044c \u0441\u0432\u043e\u0435 \u043e\u0431\u044a\u044f\u0432\u043b\u0435\u043d\u0438\u0435.',
     INSUFFICIENT_BALANCE: '\u041d\u0435\u0434\u043e\u0441\u0442\u0430\u0442\u043e\u0447\u043d\u043e \u0441\u0440\u0435\u0434\u0441\u0442\u0432 \u043d\u0430 \u0431\u0430\u043b\u0430\u043d\u0441\u0435.',
     STALE_OFFER: '\u041e\u0441\u0442\u0430\u0442\u043e\u043a \u0438\u0437\u043c\u0435\u043d\u0438\u043b\u0441\u044f. \u041e\u0431\u043d\u043e\u0432\u0438\u0442\u0435 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0443.',
@@ -827,7 +978,29 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
     INVALID_REASON: '\u041e\u043f\u0438\u0448\u0438\u0442\u0435 \u043f\u0440\u0438\u0447\u0438\u043d\u0443 \u0441\u043f\u043e\u0440\u0430 (\u043e\u0442 3 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432).',
     SERVICE_NOT_FOUND: '\u0423\u0441\u043b\u0443\u0433\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430 \u0438\u043b\u0438 \u0441\u043d\u044f\u0442\u0430 \u0441 \u0432\u0438\u0442\u0440\u0438\u043d\u044b.',
     SELLER_NOT_REGISTERED: '\u0423 \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0430 \u043d\u0435\u0442 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438 \u0432 \u0431\u043e\u0442\u0435, \u043e\u043f\u043b\u0430\u0442\u0430 \u043d\u0435\u0432\u043e\u0437\u043c\u043e\u0436\u043d\u0430.',
-    ORDER_NOT_FOUND: '\u0417\u0430\u043a\u0430\u0437 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d.'
+    ORDER_NOT_FOUND: '\u0417\u0430\u043a\u0430\u0437 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d.',
+    NO_API: '\u041d\u0435\u0442 \u0441\u0432\u044f\u0437\u0438 \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043e\u043c. \u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u043f\u043e\u0437\u0436\u0435.',
+    NOT_FOUND: '\u041d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u043e.',
+    BAD_KIND: '\u041d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u044b\u0439 \u0440\u0430\u0437\u0434\u0435\u043b \u043f\u0435\u0440\u0435\u043f\u0438\u0441\u043a\u0438.',
+    BAD_TEXT: '\u0422\u0435\u043a\u0441\u0442 \u043f\u0443\u0441\u0442\u043e\u0439 \u0438\u043b\u0438 \u0441\u043b\u0438\u0448\u043a\u043e\u043c \u0434\u043b\u0438\u043d\u043d\u044b\u0439.',
+    RATE_LIMIT: '\u0421\u043b\u0438\u0448\u043a\u043e\u043c \u0447\u0430\u0441\u0442\u043e. \u041f\u043e\u0434\u043e\u0436\u0434\u0438\u0442\u0435 \u043d\u0435\u0441\u043a\u043e\u043b\u044c\u043a\u043e \u0441\u0435\u043a\u0443\u043d\u0434.',
+    BAD_PHOTO: '\u0424\u043e\u0442\u043e: JPG, PNG \u0438\u043b\u0438 WebP \u0434\u043e 2 \u041c\u0411.',
+    TOO_BIG: '\u0424\u043e\u0442\u043e \u0441\u043b\u0438\u0448\u043a\u043e\u043c \u0431\u043e\u043b\u044c\u0448\u043e\u0435. \u0414\u043e 2 \u041c\u0411.',
+    BAD_PRIVILEGE: '\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043f\u0440\u0438\u0432\u0438\u043b\u0435\u0433\u0438\u044e \u0438\u0437 \u0441\u043f\u0438\u0441\u043a\u0430.',
+    BAD_KK: '\u041a\u043e\u043b-\u0432\u043e \u043a\u043a: \u0446\u0435\u043b\u043e\u0435 \u0447\u0438\u0441\u043b\u043e \u043e\u0442 0 \u0434\u043e 10 000 000.',
+    BAD_TITLE: '\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435: \u043e\u0442 3 \u0434\u043e 60 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432.',
+    BAD_DESCRIPTION: '\u041e\u043f\u0438\u0441\u0430\u043d\u0438\u0435: \u043d\u0435 \u0431\u043e\u043b\u044c\u0448\u0435 600 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432.',
+    BAD_PRICE: '\u0426\u0435\u043d\u0430: \u043e\u0442 0.1 \u0434\u043e 100 000 \u20b4.',
+    INVALID_PRICE: '\u0426\u0435\u043d\u0430 \u0437\u0430 1 \u043a\u043a: \u043e\u0442 0.1 \u20b4.',
+    BAD_SECRET: '\u0423\u043a\u0430\u0436\u0438\u0442\u0435 \u0434\u0430\u043d\u043d\u044b\u0435 \u0434\u043b\u044f \u0432\u0445\u043e\u0434\u0430 (\u0434\u043e 1000 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432).',
+    BAD_PHOTOS: '\u0414\u043e\u0431\u0430\u0432\u044c\u0442\u0435 \u0444\u043e\u0442\u043e \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u0430.',
+    INVALID_AMOUNT: '\u0423\u043a\u0430\u0436\u0438\u0442\u0435 \u043a\u043e\u043b\u0438\u0447\u0435\u0441\u0442\u0432\u043e \u043a\u043a (\u0446\u0435\u043b\u043e\u0435 \u0447\u0438\u0441\u043b\u043e \u0431\u043e\u043b\u044c\u0448\u0435 0).',
+    NOTHING_TO_SELL: '\u041d\u0435\u0447\u0435\u0433\u043e \u0432\u044b\u0441\u0442\u0430\u0432\u043b\u044f\u0442\u044c: \u0443\u043a\u0430\u0436\u0438\u0442\u0435 \u043a\u043e\u043b\u0438\u0447\u0435\u0441\u0442\u0432\u043e \u043a\u043a.',
+    NOT_ACTIVE: '\u041e\u0431\u044a\u044f\u0432\u043b\u0435\u043d\u0438\u0435 \u0443\u0436\u0435 \u043d\u0435 \u0430\u043a\u0442\u0438\u0432\u043d\u043e.',
+    TOO_MANY_OFFERS: '\u0421\u043b\u0438\u0448\u043a\u043e\u043c \u043c\u043d\u043e\u0433\u043e \u0430\u043a\u0442\u0438\u0432\u043d\u044b\u0445 \u043e\u0431\u044a\u044f\u0432\u043b\u0435\u043d\u0438\u0439. \u0421\u043d\u0438\u043c\u0438\u0442\u0435 \u043b\u0438\u0448\u043d\u0438\u0435.',
+    HAS_ACTIVE_TRADES: '\u0415\u0441\u0442\u044c \u0441\u0434\u0435\u043b\u043a\u0438 \u0432 \u0440\u0430\u0431\u043e\u0442\u0435: \u0434\u043e\u0436\u0434\u0438\u0442\u0435\u0441\u044c \u0438\u0445 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u0438\u044f.',
+    BAD_ACTION: '\u041d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u043e\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0435.',
+    BAD_JSON: '\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c. \u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.'
   };
 
   function tradeErr(e) {
@@ -969,11 +1142,14 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
     return b;
   }
 
-  // \u043e\u0446\u0435\u043d\u043a\u0430 \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0430: 1\u20135 \u0437\u0432\u0451\u0437\u0434, \u043e\u0434\u043d\u0430 \u043e\u0446\u0435\u043d\u043a\u0430 \u043d\u0430 \u0441\u0434\u0435\u043b\u043a\u0443
+  // \u043e\u0446\u0435\u043d\u043a\u0430 \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0430: 1\u20135 \u0437\u0432\u0451\u0437\u0434 \u0438 \u043d\u0435\u043e\u0431\u044f\u0437\u0430\u0442\u0435\u043b\u044c\u043d\u044b\u0439 \u0442\u0435\u043a\u0441\u0442 \u0434\u043e 300 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432; \u043e\u0434\u043d\u0430 \u043e\u0446\u0435\u043d\u043a\u0430 \u043d\u0430 \u0441\u0434\u0435\u043b\u043a\u0443
   function starsRow(kind, id, reload, label) {
     var wrap = el('div', null);
     wrap.style.marginTop = '8px';
     wrap.appendChild(el('div', 'flabel', label));
+    var text = inp('text', { maxlength: '300', placeholder: '\u0422\u0435\u043a\u0441\u0442 \u043e\u0442\u0437\u044b\u0432\u0430, \u043d\u0435\u043e\u0431\u044f\u0437\u0430\u0442\u0435\u043b\u044c\u043d\u043e (\u0434\u043e 300 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432)' });
+    text.style.marginBottom = '6px';
+    wrap.appendChild(text);
     var row = el('div', null);
     row.style.display = 'flex';
     row.style.gap = '6px';
@@ -984,8 +1160,15 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
         b.type = 'button';
         btns.push(b);
         b.addEventListener('click', function () {
+          var t = text.value.trim();
+          if (t.length > 300) {
+            toast('\u041e\u0442\u0437\u044b\u0432: \u043d\u0435 \u0431\u043e\u043b\u044c\u0448\u0435 300 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432.');
+            return;
+          }
           btns.forEach(function (x) { x.disabled = true; });
-          svcRequest('/api/reviews', { method: 'POST', body: { dealKind: kind, dealId: id, stars: stars } })
+          var body = { dealKind: kind, dealId: id, stars: stars };
+          if (t) body.text = t;
+          svcRequest('/api/reviews', { method: 'POST', body: body })
             .then(function () {
               toast('\u0421\u043f\u0430\u0441\u0438\u0431\u043e \u0437\u0430 \u043e\u0442\u0437\u044b\u0432!');
               reload();
@@ -1064,6 +1247,7 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
       }, reload));
       btns.appendChild(disputeBlock(t, reload));
     }
+    btns.appendChild(chatBtn('p2p', t.id));
     card.appendChild(btns);
     if (t.status === 'waiting_transfer' && !isBuyer && t.seller_sent_at) {
       card.appendChild(el('div', 'psub', '\u0412\u044b \u043e\u0442\u043c\u0435\u0442\u0438\u043b\u0438 \u043f\u0435\u0440\u0435\u0434\u0430\u0447\u0443. \u0416\u0434\u0451\u043c \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u044f \u043f\u043e\u043a\u0443\u043f\u0430\u0442\u0435\u043b\u044f.'));
@@ -1103,7 +1287,10 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
       if (lots.length) {
         list.appendChild(el('div', 'flabel', '\u041e\u0442\u0437\u044b\u0432\u044b \u043e \u043f\u043e\u043a\u0443\u043f\u043a\u0430\u0445'));
         lots.forEach(function (rv) {
-          list.appendChild(starsRow('lot', rv.deal_id, reload, '\u0410\u043a\u043a\u0430\u0443\u043d\u0442, \u043b\u043e\u0442 #' + rv.deal_id + ': \u043e\u0446\u0435\u043d\u0438\u0442\u0435 \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0430'));
+          var lotBox = el('div', null);
+          lotBox.appendChild(chatBtn('lot', rv.deal_id));
+          lotBox.appendChild(starsRow('lot', rv.deal_id, reload, '\u0410\u043a\u043a\u0430\u0443\u043d\u0442, \u043b\u043e\u0442 #' + rv.deal_id + ': \u043e\u0446\u0435\u043d\u0438\u0442\u0435 \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0430'));
+          list.appendChild(lotBox);
         });
       }
     }
@@ -1157,7 +1344,7 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
       svcRequest('/api/services/orders/buy', { method: 'POST', body: { id: it.id } })
         .then(function () {
           o.ov.remove();
-          toast('\u041e\u043f\u043b\u0430\u0447\u0435\u043d\u043e. \u0414\u0435\u043d\u044c\u0433\u0438 \u0443\u0434\u0435\u0440\u0436\u0430\u043d\u044b \u0434\u043e \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u044f. \u0421\u043c\u043e\u0442\u0440\u0438\u0442\u0435 \u0432 \u00ab\u041c\u043e\u0438 \u0441\u0434\u0435\u043b\u043a\u0438\u00bb.');
+          toast('\u041e\u043f\u043b\u0430\u0447\u0435\u043d\u043e. \u0414\u0435\u043d\u044c\u0433\u0438 \u0443\u0434\u0435\u0440\u0436\u0430\u043d\u044b \u0434\u043e \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u044f. \u0421\u0434\u0435\u043b\u043a\u0430 \u0432 \u00ab\u041c\u043e\u0438 \u0441\u0434\u0435\u043b\u043a\u0438\u00bb, \u043f\u0435\u0440\u0435\u043f\u0438\u0441\u043a\u0430 \u0432 \u00ab\u0421\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f\u00bb.');
         })
         .catch(function (e) {
           msg.className = 'smsg err';
@@ -1197,6 +1384,7 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
       }
       btns.appendChild(disputeBlock({ id: o.id }, reload, { url: '/api/services/orders/dispute', key: 'orderId' }));
     }
+    btns.appendChild(chatBtn('svc', o.id));
     card.appendChild(btns);
     return card;
   }
@@ -1213,27 +1401,206 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
   });
   grid.parentNode.insertBefore(tradesBtn, grid);
 
-  // \u0432\u0438\u0442\u0440\u0438\u043d\u0430 \u0432\u0441\u0435\u0433\u0434\u0430 \u043d\u0430 \u043c\u0435\u0441\u0442\u0435; \u0444\u043e\u0440\u043c\u0430 \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442\u0441\u044f \u043a\u043d\u043e\u043f\u043a\u043e\u0439 \u043d\u0430\u0434 \u043d\u0435\u0439 (\u0438 \u0441\u0440\u0430\u0437\u0443, \u0435\u0441\u043b\u0438 \u043f\u0440\u0438\u0448\u043b\u0438 \u043f\u043e /sell)
+  // ---- \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f: \u043f\u0435\u0440\u0435\u043f\u0438\u0441\u043a\u0430 \u043f\u043e\u043a\u0443\u043f\u0430\u0442\u0435\u043b\u044f \u0438 \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0430 \u0432\u043d\u0443\u0442\u0440\u0438 \u043c\u0438\u043d\u0438-\u0430\u043f\u043f\u044b (\u043a\u0430\u043a \u043d\u0430 FunPay) ----
+  var chatBox = el('section', 'sell');
+  chatBox.style.display = 'none';
+  var chatTimer = null;
+  var chatOpenId = null;
+
+  function stopChatPoll() {
+    if (chatTimer) clearInterval(chatTimer);
+    chatTimer = null;
+  }
+
+  function chatRow(t) {
+    var b = el('button', 'chatrow');
+    b.type = 'button';
+    var top = el('div', 'ct');
+    top.appendChild(el('span', null, String(t.title)));
+    if (t.unread) top.appendChild(el('span', 'badge2', String(t.unread)));
+    b.appendChild(top);
+    var last = t.last_text ? String(t.last_text) : '\u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u0439 \u043f\u043e\u043a\u0430 \u043d\u0435\u0442';
+    b.appendChild(el('div', 'cm', String(t.role) + ' \u00b7 ' + last));
+    b.addEventListener('click', function () { chatThreadView(t.id); });
+    return b;
+  }
+
+  // \u0441\u043f\u0438\u0441\u043e\u043a \u043f\u0435\u0440\u0435\u043f\u0438\u0441\u043e\u043a
+  function chatListView() {
+    stopChatPoll();
+    chatOpenId = null;
+    chatBox.textContent = '';
+    chatBox.appendChild(el('div', 'flabel', '\u041f\u0435\u0440\u0435\u043f\u0438\u0441\u043a\u0430 \u0441 \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0430\u043c\u0438 \u0438 \u043f\u043e\u043a\u0443\u043f\u0430\u0442\u0435\u043b\u044f\u043c\u0438 \u043f\u043e \u043f\u043e\u043a\u0443\u043f\u043a\u0430\u043c, \u0443\u0441\u043b\u0443\u0433\u0430\u043c \u0438 \u0432\u043e\u043f\u0440\u043e\u0441\u0430\u043c.'));
+    var list = el('div', 'chatlist');
+    chatBox.appendChild(list);
+    if (!canTrade()) {
+      list.appendChild(el('div', 'smsg err', '\u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u041c\u0430\u0440\u043a\u0435\u0442 \u0438\u0437 \u0431\u043e\u0442\u0430, \u0447\u0442\u043e\u0431\u044b \u0432\u0438\u0434\u0435\u0442\u044c \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f.'));
+      return;
+    }
+    list.appendChild(el('div', 'smsg', '\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043c...'));
+    svcRequest('/api/chats').then(function (d) {
+      list.textContent = '';
+      var items = (d && d.items) || [];
+      if (!items.length) {
+        list.appendChild(el('div', 'smsg', '\u041f\u0435\u0440\u0435\u043f\u0438\u0441\u043e\u043a \u043f\u043e\u043a\u0430 \u043d\u0435\u0442. \u041e\u043d\u0438 \u043f\u043e\u044f\u0432\u044f\u0442\u0441\u044f \u043f\u043e\u0441\u043b\u0435 \u043f\u043e\u043a\u0443\u043f\u043a\u0438 \u0438\u043b\u0438 \u0432\u043e\u043f\u0440\u043e\u0441\u0430 \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0443.'));
+        return;
+      }
+      items.forEach(function (t) { list.appendChild(chatRow(t)); });
+    }).catch(function (e) {
+      list.textContent = '';
+      list.appendChild(el('div', 'smsg err', tradeErr(e)));
+    });
+  }
+
+  function refreshChats() {
+    chatListView();
+  }
+
+  // \u043e\u043a\u043d\u043e \u043f\u0435\u0440\u0435\u043f\u0438\u0441\u043a\u0438: \u043d\u043e\u0432\u044b\u0435 \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f \u043f\u043e\u0434\u0433\u0440\u0443\u0436\u0430\u044e\u0442\u0441\u044f \u043a\u0430\u0436\u0434\u044b\u0435 4 \u0441\u0435\u043a\u0443\u043d\u0434\u044b
+  function chatThreadView(threadId) {
+    stopChatPoll();
+    chatOpenId = threadId;
+    chatBox.textContent = '';
+    var back = el('button', 'buy', '\u2190 \u0412\u0441\u0435 \u043f\u0435\u0440\u0435\u043f\u0438\u0441\u043a\u0438');
+    back.type = 'button';
+    back.style.margin = '0 0 8px';
+    back.addEventListener('click', chatListView);
+    var head = el('div', 'pname', '\u041f\u0435\u0440\u0435\u043f\u0438\u0441\u043a\u0430');
+    head.style.margin = '0 0 2px';
+    var sub = el('div', 'psub', '');
+    var thread = el('div', 'chthread');
+    var err = el('div', 'smsg', '');
+    var input = inp('text', { maxlength: '1000', placeholder: '\u041d\u0430\u043f\u0438\u0448\u0438\u0442\u0435 \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u0435' });
+    var send = el('button', 'buy', '\u041e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c');
+    send.type = 'button';
+    var composer = el('div', 'composer');
+    composer.appendChild(input);
+    composer.appendChild(send);
+    chatBox.appendChild(back);
+    chatBox.appendChild(head);
+    chatBox.appendChild(sub);
+    chatBox.appendChild(thread);
+    chatBox.appendChild(composer);
+    chatBox.appendChild(err);
+
+    var lastId = 0;
+    var busy = false;
+    var again = false;
+
+    function showErr(text) { err.className = 'smsg err'; err.textContent = text; }
+
+    function addMessages(list) {
+      var added = 0;
+      list.forEach(function (m) {
+        if (m.id <= lastId) return;
+        lastId = m.id;
+        var b = el('div', m.mine ? 'bub mine' : 'bub', String(m.text));
+        b.appendChild(el('small', null, new Date(m.created_at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })));
+        thread.appendChild(b);
+        added++;
+      });
+      if (added) thread.scrollTop = thread.scrollHeight;
+    }
+
+    // \u0437\u0430\u0431\u0438\u0440\u0430\u0435\u0442 \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f \u043f\u043e\u0441\u043b\u0435 \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u0435\u0433\u043e \u0438\u0437\u0432\u0435\u0441\u0442\u043d\u043e\u0433\u043e; \u0435\u0441\u043b\u0438 \u0437\u0430\u043f\u0440\u043e\u0441 \u0443\u0436\u0435 \u0438\u0434\u0451\u0442, \u043f\u043e\u0432\u0442\u043e\u0440\u0438\u0442 \u0435\u0433\u043e \u043f\u043e\u0441\u043b\u0435 \u043e\u0442\u0432\u0435\u0442\u0430
+    function pull() {
+      if (busy) {
+        again = true;
+        return;
+      }
+      busy = true;
+      svcRequest('/api/chats/' + threadId + '?after=' + lastId).then(function (res) {
+        head.textContent = String(res.thread.title);
+        sub.textContent = String(res.thread.role);
+        addMessages(res.messages || []);
+        err.textContent = '';
+      }).catch(function (e) {
+        showErr(tradeErr(e));
+      }).then(function () {
+        busy = false;
+        if (again) {
+          again = false;
+          pull();
+        }
+      });
+    }
+
+    function sendMessage() {
+      var text = input.value.trim();
+      if (!text) return;
+      if (text.length > 1000) return showErr('\u0421\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u0435: \u043d\u0435 \u0431\u043e\u043b\u044c\u0448\u0435 1000 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432.');
+      send.disabled = true;
+      svcRequest('/api/chats/' + threadId + '/messages', { method: 'POST', body: { text: text } })
+        .then(function () {
+          input.value = '';
+          pull();
+        })
+        .catch(function (e) { showErr(tradeErr(e)); })
+        .then(function () { send.disabled = false; });
+    }
+    send.addEventListener('click', sendMessage);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') sendMessage();
+    });
+
+    pull();
+    chatTimer = setInterval(function () {
+      if (chatOpenId !== threadId) {
+        stopChatPoll();
+        return;
+      }
+      pull();
+    }, 4000);
+  }
+
+  // \u043e\u0442\u043a\u0440\u044b\u0442\u044c \u043f\u0435\u0440\u0435\u043f\u0438\u0441\u043a\u0443 \u043f\u043e \u0441\u0434\u0435\u043b\u043a\u0435, \u0443\u0441\u043b\u0443\u0433\u0435 \u0438\u043b\u0438 \u0432\u043e\u043f\u0440\u043e\u0441\u0443: \u043f\u0435\u0440\u0435\u0445\u043e\u0434 \u0432\u043e \u0432\u043a\u043b\u0430\u0434\u043a\u0443 \u00ab\u0421\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f\u00bb
+  function openChatFor(kind, id) {
+    if (!canTrade()) {
+      toast('\u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u041c\u0430\u0440\u043a\u0435\u0442 \u0438\u0437 \u0431\u043e\u0442\u0430, \u0447\u0442\u043e\u0431\u044b \u043f\u0438\u0441\u0430\u0442\u044c.');
+      return;
+    }
+    svcRequest('/api/chats/open', { method: 'POST', body: { kind: kind, id: id } })
+      .then(function (r) {
+        closeOverlays();
+        var t = tabs.querySelector('[data-tab="chats"]');
+        if (t) t.click();
+        chatThreadView(r.thread.id);
+      })
+      .catch(function (e) { toast(tradeErr(e)); });
+  }
+
+  function chatBtn(kind, id) {
+    var b = el('button', 'buy', '\u041d\u0430\u043f\u0438\u0441\u0430\u0442\u044c');
+    b.type = 'button';
+    b.style.margin = '0';
+    b.style.flex = '1';
+    b.addEventListener('click', function () { openChatFor(kind, id); });
+    return b;
+  }
+
+  // \u0432\u0438\u0442\u0440\u0438\u043d\u0430 \u0432\u0441\u0435\u0433\u0434\u0430 \u043d\u0430 \u043c\u0435\u0441\u0442\u0435; \u0444\u043e\u0440\u043c\u0430 \u00ab\u0412\u044b\u0441\u0442\u0430\u0432\u0438\u0442\u044c\u00bb \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442\u0441\u044f \u043a\u043d\u043e\u043f\u043a\u043e\u0439 \u043d\u0430\u0434 \u0432\u043a\u043b\u0430\u0434\u043a\u0430\u043c\u0438
   var hdr = document.querySelector('header');
   var sellBox = buildSell();
-  sellBox.style.display = sellMode ? '' : 'none';
+  sellBox.style.display = 'none';
   var sellBtn = el('button', 'buy', '\u2795 \u0412\u044b\u0441\u0442\u0430\u0432\u0438\u0442\u044c');
   sellBtn.type = 'button';
   sellBtn.style.margin = '12px 0 0';
   sellBtn.addEventListener('click', function () {
-    // \u043e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c \u0444\u043e\u0440\u043c\u0443 \u043c\u043e\u0436\u043d\u043e \u0442\u043e\u043b\u044c\u043a\u043e \u0438\u0437 \u043a\u043d\u043e\u043f\u043a\u0438 /sell \u0432 \u0447\u0430\u0442\u0435 \u0441 \u0431\u043e\u0442\u043e\u043c; \u0438\u0437 \u0432\u0438\u0442\u0440\u0438\u043d\u044b \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u043c \u0447\u0430\u0442
-    if (!sellMode) {
-      toast('\u0412\u044b\u0441\u0442\u0430\u0432\u0438\u0442\u044c \u043c\u043e\u0436\u043d\u043e \u0432 \u0431\u043e\u0442\u0435: \u043d\u0430\u0436\u043c\u0438\u0442\u0435 /sell');
-      setTimeout(function () { if (tg && tg.openTelegramLink) tg.openTelegramLink(BOT_LINK); }, 1200);
+    if (!canTrade()) {
+      toast('\u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u041c\u0430\u0440\u043a\u0435\u0442 \u0438\u0437 \u0431\u043e\u0442\u0430, \u0447\u0442\u043e\u0431\u044b \u0432\u044b\u0441\u0442\u0430\u0432\u043b\u044f\u0442\u044c.');
       return;
     }
     var open = sellBox.style.display === 'none';
     sellBox.style.display = open ? '' : 'none';
-    if (open && sellBox.scrollIntoView) sellBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (open) {
+      sellBox.reloadMine();
+      if (sellBox.scrollIntoView) sellBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   });
   hdr.parentNode.insertBefore(sellBtn, hdr.nextSibling);
   hdr.parentNode.insertBefore(sellBox, sellBtn.nextSibling);
   grid.parentNode.insertBefore(svcBox, grid);
+  grid.parentNode.insertBefore(chatBox, grid);
 
   showSkeleton();
   load().then(function (d) {
