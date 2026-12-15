@@ -314,11 +314,11 @@
       var rateTxt = (it.rate !== null && it.rate !== undefined) ? '\u2605 ' + it.rate + ' \u00b7 ' : '';
       c.appendChild(el('div', 'rate', rateTxt + (it.rv ? '\u043e\u0442\u0437\u044b\u0432\u043e\u0432: ' + it.rv : '\u0431\u0435\u0437 \u043e\u0442\u0437\u044b\u0432\u043e\u0432')));
     }
-    var buy = el('button', 'buy', '\u041a\u0443\u043f\u0438\u0442\u044c \u0432 \u0431\u043e\u0442\u0435');
+    var buy = el('button', 'buy', '\u041a\u0443\u043f\u0438\u0442\u044c');
     buy.type = 'button';
     buy.addEventListener('click', function (ev) {
       burst(ev.clientX, ev.clientY, 22);
-      openBot();
+      openBuy(it, isAcc);
     });
     c.appendChild(buy);
     return c;
@@ -617,6 +617,7 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
         if (!r.ok) {
           var e = new Error(data && data.error ? data.error : 'HTTP');
           e.status = r.status;
+          e.text = data && data.text;
           throw e;
         }
         return data;
@@ -654,6 +655,13 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
     seller.appendChild(sname);
     row.appendChild(seller);
     c.appendChild(row);
+    var buy = el('button', 'buy', '\u041a\u0443\u043f\u0438\u0442\u044c \u0437\u0430 ' + fmt(it.price) + ' \u20b4');
+    buy.type = 'button';
+    buy.addEventListener('click', function (ev) {
+      burst(ev.clientX, ev.clientY, 22);
+      openServiceBuy(it);
+    });
+    c.appendChild(buy);
     var write = el('button', 'buy', '\u041d\u0430\u043f\u0438\u0441\u0430\u0442\u044c \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0443');
     write.type = 'button';
     write.addEventListener('click', function (ev) {
@@ -795,6 +803,415 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
     var t = e.target.closest('.tab');
     if (t) showServicesView(t.getAttribute('data-tab') === 'services');
   });
+
+  // \u043f\u043e\u043a\u0443\u043f\u043a\u0430 \u0438 \u0441\u0434\u0435\u043b\u043a\u0438 \u0432 \u043c\u0438\u043d\u0438-\u0430\u043f\u043f\u0435: \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u0435, \u043e\u043f\u043b\u0430\u0442\u0430 \u0441 \u0431\u0430\u043b\u0430\u043d\u0441\u0430, \u043c\u043e\u0438 \u0441\u0434\u0435\u043b\u043a\u0438, \u043e\u0442\u0437\u044b\u0432\u044b
+  var ME = null;
+  var TRADE_ERR = {
+    NOT_READY: '\u041f\u043e\u043a\u0443\u043f\u043a\u0430 \u0432\u0440\u0435\u043c\u0435\u043d\u043d\u043e \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0430. \u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u043f\u043e\u0437\u0436\u0435.',
+    NOT_AVAILABLE: '\u041b\u043e\u0442 \u0443\u0436\u0435 \u043f\u0440\u043e\u0434\u0430\u043d \u0438\u043b\u0438 \u0441\u043d\u044f\u0442.',
+    OWN_LISTING: '\u041d\u0435\u043b\u044c\u0437\u044f \u043a\u0443\u043f\u0438\u0442\u044c \u0441\u0432\u043e\u0439 \u043b\u043e\u0442.',
+    OWN_OFFER: '\u041d\u0435\u043b\u044c\u0437\u044f \u043a\u0443\u043f\u0438\u0442\u044c \u0441\u0432\u043e\u0435 \u043e\u0431\u044a\u044f\u0432\u043b\u0435\u043d\u0438\u0435.',
+    INSUFFICIENT_BALANCE: '\u041d\u0435\u0434\u043e\u0441\u0442\u0430\u0442\u043e\u0447\u043d\u043e \u0441\u0440\u0435\u0434\u0441\u0442\u0432 \u043d\u0430 \u0431\u0430\u043b\u0430\u043d\u0441\u0435.',
+    STALE_OFFER: '\u041e\u0441\u0442\u0430\u0442\u043e\u043a \u0438\u0437\u043c\u0435\u043d\u0438\u043b\u0441\u044f. \u041e\u0431\u043d\u043e\u0432\u0438\u0442\u0435 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0443.',
+    NOT_REGISTERED: '\u0421\u043d\u0430\u0447\u0430\u043b\u0430 \u0437\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u0443\u0439\u0442\u0435\u0441\u044c \u0432 \u0431\u043e\u0442\u0435.',
+    NOT_ENOUGH_STOCK: '\u0421\u0442\u043e\u043b\u044c\u043a\u043e \u043a\u043a \u0443\u0436\u0435 \u043d\u0435\u0442 \u0432 \u043e\u0431\u044a\u044f\u0432\u043b\u0435\u043d\u0438\u0438.',
+    BELOW_MIN_BUY: '\u041c\u0435\u043d\u044c\u0448\u0435 \u043c\u0438\u043d\u0438\u043c\u0430\u043b\u044c\u043d\u043e\u0439 \u043f\u043e\u043a\u0443\u043f\u043a\u0438.',
+    INVALID_AMOUNT: '\u0423\u043a\u0430\u0436\u0438\u0442\u0435 \u043a\u043e\u043b\u0438\u0447\u0435\u0441\u0442\u0432\u043e \u043a\u043a.',
+    AUTH: '\u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u041c\u0430\u0440\u043a\u0435\u0442 \u0438\u0437 \u0431\u043e\u0442\u0430.',
+    NO_INVITE: '\u041e\u0442\u0437\u044b\u0432 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u0435\u043d.',
+    ALREADY: '\u041e\u0442\u0437\u044b\u0432 \u0443\u0436\u0435 \u043e\u0441\u0442\u0430\u0432\u043b\u0435\u043d.',
+    BAD_STARS: '\u041e\u0446\u0435\u043d\u043a\u0430 \u043e\u0442 1 \u0434\u043e 5.',
+    FORBIDDEN: '\u042d\u0442\u043e \u043d\u0435 \u0432\u0430\u0448\u0430 \u0441\u0434\u0435\u043b\u043a\u0430.',
+    INVALID_STATE: '\u0421\u0434\u0435\u043b\u043a\u0430 \u0443\u0436\u0435 \u0438\u0437\u043c\u0435\u043d\u0438\u043b\u0430\u0441\u044c.',
+    CONFLICT: '\u0421\u0434\u0435\u043b\u043a\u0430 \u0443\u0436\u0435 \u0438\u0437\u043c\u0435\u043d\u0438\u043b\u0430\u0441\u044c.',
+    INVALID_REASON: '\u041e\u043f\u0438\u0448\u0438\u0442\u0435 \u043f\u0440\u0438\u0447\u0438\u043d\u0443 \u0441\u043f\u043e\u0440\u0430 (\u043e\u0442 3 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432).',
+    SERVICE_NOT_FOUND: '\u0423\u0441\u043b\u0443\u0433\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430 \u0438\u043b\u0438 \u0441\u043d\u044f\u0442\u0430 \u0441 \u0432\u0438\u0442\u0440\u0438\u043d\u044b.',
+    SELLER_NOT_REGISTERED: '\u0423 \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0430 \u043d\u0435\u0442 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438 \u0432 \u0431\u043e\u0442\u0435, \u043e\u043f\u043b\u0430\u0442\u0430 \u043d\u0435\u0432\u043e\u0437\u043c\u043e\u0436\u043d\u0430.',
+    ORDER_NOT_FOUND: '\u0417\u0430\u043a\u0430\u0437 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d.'
+  };
+
+  function tradeErr(e) {
+    var code = e && e.message;
+    return TRADE_ERR[code] || (e && e.text) || '\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0432\u044b\u043f\u043e\u043b\u043d\u0438\u0442\u044c. \u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u043f\u043e\u0437\u0436\u0435.';
+  }
+
+  function canTrade() {
+    return Boolean(API_BASE && tg && tg.initData);
+  }
+
+  function meLoad() {
+    return svcRequest('/api/me').then(function (m) {
+      ME = m;
+      return m;
+    });
+  }
+
+  function ovOpen() {
+    var ov = el('div', 'ov');
+    var box = el('div', 'pbox');
+    var close = el('button', 'pclose', '\u00d7');
+    close.type = 'button';
+    close.addEventListener('click', function () { ov.remove(); });
+    ov.addEventListener('click', function (e) { if (e.target === ov) ov.remove(); });
+    box.appendChild(close);
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+    return { ov: ov, box: box };
+  }
+
+  // \u043f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u0435\u0442 \u0434\u0430\u043d\u043d\u044b\u0435 \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u0430 \u043e\u0434\u0438\u043d \u0440\u0430\u0437 \u043f\u043e\u0441\u043b\u0435 \u043f\u043e\u043a\u0443\u043f\u043a\u0438
+  function showSecret(r) {
+    var o = ovOpen();
+    o.box.appendChild(el('div', 'pname', '\u041f\u043e\u043a\u0443\u043f\u043a\u0430 \u043e\u0444\u043e\u0440\u043c\u043b\u0435\u043d\u0430'));
+    o.box.appendChild(el('div', 'psub', String(r.title) + ' \u00b7 \u0441\u043f\u0438\u0441\u0430\u043d\u043e ' + fmt(r.price) + ' \u20b4'));
+    o.box.appendChild(el('div', 'flabel', '\u0414\u0430\u043d\u043d\u044b\u0435 \u0434\u043b\u044f \u0432\u0445\u043e\u0434\u0430 (\u043f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u044e\u0442\u0441\u044f \u043e\u0434\u0438\u043d \u0440\u0430\u0437, \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u0435):'));
+    var pre = el('div', 'finput', String(r.secret || '\u0414\u0430\u043d\u043d\u044b\u0435 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u044b. \u041d\u0430\u043f\u0438\u0448\u0438\u0442\u0435 \u0430\u0434\u043c\u0438\u043d\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438.'));
+    pre.style.whiteSpace = 'pre-wrap';
+    pre.style.userSelect = 'text';
+    o.box.appendChild(pre);
+    o.box.appendChild(el('div', 'psub', '\u041e\u0442\u0437\u044b\u0432 \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0443 \u043c\u043e\u0436\u043d\u043e \u043e\u0441\u0442\u0430\u0432\u0438\u0442\u044c \u0432 \u00ab\u041c\u043e\u0438 \u0441\u0434\u0435\u043b\u043a\u0438\u00bb.'));
+  }
+
+  // \u043e\u043a\u043d\u043e \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u044f \u043f\u043e\u043a\u0443\u043f\u043a\u0438: \u00ab\u0422\u043e\u0447\u043d\u043e \u0445\u043e\u0442\u0438\u0442\u0435 \u043a\u0443\u043f\u0438\u0442\u044c \u0432 \u041c\u0430\u0440\u043a\u0435\u0442\u0435?\u00bb
+  function openBuy(it, isAcc) {
+    if (!canTrade()) {
+      toast('\u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u041c\u0430\u0440\u043a\u0435\u0442 \u0438\u0437 \u0431\u043e\u0442\u0430, \u0447\u0442\u043e\u0431\u044b \u043a\u0443\u043f\u0438\u0442\u044c.');
+      return;
+    }
+    var o = ovOpen();
+    var box = o.box;
+    var rem = isAcc ? 0 : (parseInt(String(it.title), 10) || 0);
+    box.appendChild(el('div', 'pname', '\u0422\u043e\u0447\u043d\u043e \u0445\u043e\u0442\u0438\u0442\u0435 \u043a\u0443\u043f\u0438\u0442\u044c?'));
+    box.appendChild(el('div', 'psub', (isAcc ? '\u0410\u043a\u043a\u0430\u0443\u043d\u0442: ' : '\u041a\u043a: ') + String(it.title) + '. \u041f\u043e\u043a\u0443\u043f\u043a\u0430 \u043e\u0444\u043e\u0440\u043c\u043b\u044f\u0435\u0442\u0441\u044f \u0432 \u041c\u0430\u0440\u043a\u0435\u0442\u0435, \u0434\u0435\u043d\u044c\u0433\u0438 \u0441\u043f\u0438\u0441\u044b\u0432\u0430\u044e\u0442\u0441\u044f \u0441 \u0431\u0430\u043b\u0430\u043d\u0441\u0430.'));
+    var amountIn = null;
+    if (!isAcc) {
+      amountIn = inp('number', { min: '1', max: String(rem), step: '1', placeholder: '\u0421\u043a\u043e\u043b\u044c\u043a\u043e \u043a\u043a' });
+      amountIn.value = String(rem);
+      box.appendChild(field('\u0421\u043a\u043e\u043b\u044c\u043a\u043e \u043a\u043a \u043a\u0443\u043f\u0438\u0442\u044c (\u0434\u043e ' + rem + ')', amountIn));
+    }
+    var info = el('div', 'psub', '\u041f\u0440\u043e\u0432\u0435\u0440\u044f\u0435\u043c \u0431\u0430\u043b\u0430\u043d\u0441...');
+    box.appendChild(info);
+    var go = el('button', 'buy', '\u0414\u0430, \u043a\u0443\u043f\u0438\u0442\u044c');
+    go.type = 'button';
+    var msg = el('div', 'smsg', '');
+    box.appendChild(go);
+    box.appendChild(msg);
+    var canPay = false;
+
+    function showQuote() {
+      if (isAcc) {
+        canPay = Boolean(ME && ME.balance !== null && ME.balance >= Number(it.price));
+        info.textContent = '\u041a \u043e\u043f\u043b\u0430\u0442\u0435: ' + fmt(it.price) + ' \u20b4. \u0411\u0430\u043b\u0430\u043d\u0441: ' + fmt((ME && ME.balance) || 0) + ' \u20b4. \u041a\u043e\u043c\u0438\u0441\u0441\u0438\u044f 10% \u0443\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044f \u0443 \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0430.';
+        return;
+      }
+      var n = Number(amountIn.value);
+      if (!(n > 0)) {
+        info.textContent = '\u0423\u043a\u0430\u0436\u0438\u0442\u0435 \u043a\u043e\u043b\u0438\u0447\u0435\u0441\u0442\u0432\u043e \u043a\u043a.';
+        canPay = false;
+        return;
+      }
+      svcRequest('/api/quote/p2p?offer=' + String(it.id).slice(1) + '&amount=' + n)
+        .then(function (q) {
+          canPay = Boolean(q.sufficient);
+          info.textContent = '\u041a \u043e\u043f\u043b\u0430\u0442\u0435: ' + fmt(q.total) + ' \u20b4. \u0411\u0430\u043b\u0430\u043d\u0441: ' + fmt(q.balance || 0) + ' \u20b4.' + (canPay ? '' : ' \u041d\u0435\u0434\u043e\u0441\u0442\u0430\u0442\u043e\u0447\u043d\u043e \u0441\u0440\u0435\u0434\u0441\u0442\u0432.');
+        })
+        .catch(function (e) {
+          canPay = false;
+          info.textContent = tradeErr(e);
+        });
+    }
+
+    meLoad().then(function () { showQuote(); }).catch(function (e) { info.textContent = tradeErr(e); });
+    if (amountIn) amountIn.addEventListener('input', showQuote);
+
+    go.addEventListener('click', function () {
+      if (!canPay) {
+        msg.className = 'smsg err';
+        msg.textContent = '\u041d\u0435\u0434\u043e\u0441\u0442\u0430\u0442\u043e\u0447\u043d\u043e \u0441\u0440\u0435\u0434\u0441\u0442\u0432. \u041f\u043e\u043f\u043e\u043b\u043d\u0438\u0442\u0435 \u0431\u0430\u043b\u0430\u043d\u0441 \u0432 \u0431\u043e\u0442\u0435.';
+        return;
+      }
+      go.disabled = true;
+      msg.className = 'smsg';
+      msg.textContent = '\u041e\u0444\u043e\u0440\u043c\u043b\u044f\u0435\u043c \u043f\u043e\u043a\u0443\u043f\u043a\u0443...';
+      var req = isAcc
+        ? svcRequest('/api/buy/account', { method: 'POST', body: { id: it.id } })
+        : svcRequest('/api/buy/p2p', { method: 'POST', body: { offerId: it.id, amount: Number(amountIn.value), expectedRemaining: rem } });
+      req.then(function (r) {
+        o.ov.remove();
+        if (isAcc) {
+          showSecret(r);
+        } else {
+          toast('\u0421\u0434\u0435\u043b\u043a\u0430 #' + r.trade.id + ' \u0441\u043e\u0437\u0434\u0430\u043d\u0430. \u041f\u0435\u0440\u0435\u0434\u0430\u0439\u0442\u0435 \u043a\u043a \u0438 \u043e\u0442\u043c\u0435\u0442\u044c\u0442\u0435 \u043f\u0435\u0440\u0435\u0434\u0430\u0447\u0443 \u0432 \u00ab\u041c\u043e\u0438 \u0441\u0434\u0435\u043b\u043a\u0438\u00bb.');
+        }
+      }).catch(function (e) {
+        msg.className = 'smsg err';
+        msg.textContent = tradeErr(e);
+        go.disabled = false;
+      });
+    });
+  }
+
+  function actBtn(label, call, reload) {
+    var b = el('button', 'buy', label);
+    b.type = 'button';
+    b.style.margin = '0';
+    b.style.flex = '1';
+    b.addEventListener('click', function () {
+      b.disabled = true;
+      call().then(function () {
+        toast('\u0413\u043e\u0442\u043e\u0432\u043e');
+        reload();
+      }).catch(function (e) {
+        toast(tradeErr(e));
+        b.disabled = false;
+      });
+    });
+    return b;
+  }
+
+  // \u043e\u0446\u0435\u043d\u043a\u0430 \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0430: 1\u20135 \u0437\u0432\u0451\u0437\u0434, \u043e\u0434\u043d\u0430 \u043e\u0446\u0435\u043d\u043a\u0430 \u043d\u0430 \u0441\u0434\u0435\u043b\u043a\u0443
+  function starsRow(kind, id, reload, label) {
+    var wrap = el('div', null);
+    wrap.style.marginTop = '8px';
+    wrap.appendChild(el('div', 'flabel', label));
+    var row = el('div', null);
+    row.style.display = 'flex';
+    row.style.gap = '6px';
+    var btns = [];
+    for (var s = 5; s >= 1; s--) {
+      (function (stars) {
+        var b = el('button', 'kind', String.fromCharCode(9733).repeat(stars));
+        b.type = 'button';
+        btns.push(b);
+        b.addEventListener('click', function () {
+          btns.forEach(function (x) { x.disabled = true; });
+          svcRequest('/api/reviews', { method: 'POST', body: { dealKind: kind, dealId: id, stars: stars } })
+            .then(function () {
+              toast('\u0421\u043f\u0430\u0441\u0438\u0431\u043e \u0437\u0430 \u043e\u0442\u0437\u044b\u0432!');
+              reload();
+            })
+            .catch(function (e) {
+              toast(tradeErr(e));
+              btns.forEach(function (x) { x.disabled = false; });
+            });
+        });
+        row.appendChild(b);
+      })(s);
+    }
+    wrap.appendChild(row);
+    return wrap;
+  }
+
+  function disputeBlock(t, reload, target) {
+    var url = target ? target.url : '/api/trades/dispute';
+    var idKey = target ? target.key : 'tradeId';
+    var wrap = el('div', null);
+    wrap.style.flexBasis = '100%';
+    var b = el('button', 'buy', '\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0441\u043f\u043e\u0440');
+    b.type = 'button';
+    b.style.margin = '0';
+    var form = el('div', null);
+    form.style.display = 'none';
+    form.style.marginTop = '6px';
+    var reasonIn = inp('text', { maxlength: '500', placeholder: '\u0427\u0442\u043e \u043d\u0435 \u0442\u0430\u043a? (\u043e\u0442 3 \u0441\u0438\u043c\u0432\u043e\u043b\u043e\u0432)' });
+    var sendDispute = el('button', 'buy', '\u041e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c \u0441\u043f\u043e\u0440');
+    sendDispute.type = 'button';
+    form.appendChild(field('\u041f\u0440\u0438\u0447\u0438\u043d\u0430 \u0441\u043f\u043e\u0440\u0430', reasonIn));
+    form.appendChild(sendDispute);
+    b.addEventListener('click', function () {
+      form.style.display = form.style.display === 'none' ? '' : 'none';
+    });
+    sendDispute.addEventListener('click', function () {
+      sendDispute.disabled = true;
+      var payload = { reason: reasonIn.value.trim() };
+      payload[idKey] = t.id;
+      svcRequest(url, { method: 'POST', body: payload })
+        .then(function () {
+          toast('\u0421\u043f\u043e\u0440 \u043e\u0442\u043a\u0440\u044b\u0442. \u0416\u0434\u0438\u0442\u0435 \u0440\u0435\u0448\u0435\u043d\u0438\u044f \u0430\u0434\u043c\u0438\u043d\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438.');
+          reload();
+        })
+        .catch(function (e) {
+          toast(tradeErr(e));
+          sendDispute.disabled = false;
+        });
+    });
+    wrap.appendChild(b);
+    wrap.appendChild(form);
+    return wrap;
+  }
+
+  var TRADE_STATUS_TEXT = { waiting_transfer: '\u043e\u0436\u0438\u0434\u0430\u0435\u0442 \u043f\u0435\u0440\u0435\u0434\u0430\u0447\u0438 \u043a\u043a', completed: '\u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u0430', dispute: '\u0441\u043f\u043e\u0440', cancelled: '\u043e\u0442\u043c\u0435\u043d\u0435\u043d\u0430' };
+
+  function tradeRow(t, reload, pendingP2p) {
+    var isBuyer = Boolean(ME && t.buyer_id === ME.id);
+    var card = el('div', 'prev');
+    card.style.display = 'block';
+    card.appendChild(el('div', 'title', '\u0421\u0434\u0435\u043b\u043a\u0430 #' + t.id + ' \u00b7 ' + (isBuyer ? '\u043f\u043e\u043a\u0443\u043f\u043a\u0430' : '\u043f\u0440\u043e\u0434\u0430\u0436\u0430')));
+    card.appendChild(el('div', 'desc', fmt(t.amount) + ' \u043a\u043a \u00b7 ' + fmt(t.total_uah) + ' \u20b4 \u00b7 ' + (TRADE_STATUS_TEXT[t.status] || t.status)));
+    var btns = el('div', null);
+    btns.style.display = 'flex';
+    btns.style.gap = '8px';
+    btns.style.flexWrap = 'wrap';
+    btns.style.marginTop = '8px';
+    if (t.status === 'waiting_transfer' && !isBuyer && !t.seller_sent_at) {
+      btns.appendChild(actBtn('\u042f \u043f\u0435\u0440\u0435\u0434\u0430\u043b \u043a\u043a', function () {
+        return svcRequest('/api/trades/sent', { method: 'POST', body: { tradeId: t.id } });
+      }, reload));
+    }
+    if (t.status === 'waiting_transfer' && isBuyer) {
+      btns.appendChild(actBtn('\u041f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u044c \u043f\u043e\u043b\u0443\u0447\u0435\u043d\u0438\u0435', function () {
+        return svcRequest('/api/trades/confirm', { method: 'POST', body: { tradeId: t.id } });
+      }, reload));
+      btns.appendChild(disputeBlock(t, reload));
+    }
+    card.appendChild(btns);
+    if (t.status === 'waiting_transfer' && !isBuyer && t.seller_sent_at) {
+      card.appendChild(el('div', 'psub', '\u0412\u044b \u043e\u0442\u043c\u0435\u0442\u0438\u043b\u0438 \u043f\u0435\u0440\u0435\u0434\u0430\u0447\u0443. \u0416\u0434\u0451\u043c \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u044f \u043f\u043e\u043a\u0443\u043f\u0430\u0442\u0435\u043b\u044f.'));
+    }
+    if (t.status === 'completed' && isBuyer && pendingP2p[t.id]) {
+      card.appendChild(starsRow('p2p', t.id, reload, '\u041e\u0446\u0435\u043d\u0438\u0442\u0435 \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0430'));
+    }
+    return card;
+  }
+
+  function openTrades() {
+    var o = ovOpen();
+    var box = o.box;
+    box.appendChild(el('div', 'pname', '\u041c\u043e\u0438 \u0441\u0434\u0435\u043b\u043a\u0438'));
+    var balLine = el('div', 'psub', '');
+    box.appendChild(balLine);
+    var list = el('div', null, '\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043c...');
+    box.appendChild(list);
+
+    function draw(trades, pending, orders) {
+      list.textContent = '';
+      var pendingP2p = {};
+      var lots = [];
+      pending.forEach(function (rv) {
+        if (rv.deal_kind === 'p2p') pendingP2p[rv.deal_id] = true;
+        else lots.push(rv);
+      });
+      if (!trades.length && !lots.length && !orders.length) {
+        list.appendChild(el('div', 'smsg', '\u0421\u0434\u0435\u043b\u043e\u043a \u043f\u043e\u043a\u0430 \u043d\u0435\u0442.'));
+        return;
+      }
+      trades.forEach(function (t) { list.appendChild(tradeRow(t, reload, pendingP2p)); });
+      if (orders.length) {
+        list.appendChild(el('div', 'flabel', '\u0423\u0441\u043b\u0443\u0433\u0438'));
+        orders.forEach(function (o) { list.appendChild(serviceOrderRow(o, reload)); });
+      }
+      if (lots.length) {
+        list.appendChild(el('div', 'flabel', '\u041e\u0442\u0437\u044b\u0432\u044b \u043e \u043f\u043e\u043a\u0443\u043f\u043a\u0430\u0445'));
+        lots.forEach(function (rv) {
+          list.appendChild(starsRow('lot', rv.deal_id, reload, '\u0410\u043a\u043a\u0430\u0443\u043d\u0442, \u043b\u043e\u0442 #' + rv.deal_id + ': \u043e\u0446\u0435\u043d\u0438\u0442\u0435 \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0430'));
+        });
+      }
+    }
+
+    function reload() {
+      meLoad().then(function (m) {
+        balLine.textContent = '\u0411\u0430\u043b\u0430\u043d\u0441: ' + fmt(m.balance || 0) + ' \u20b4. \u041f\u043e\u043f\u043e\u043b\u043d\u0438\u0442\u044c \u043c\u043e\u0436\u043d\u043e \u0432 \u0431\u043e\u0442\u0435.';
+        return Promise.all([svcRequest('/api/trades/mine'), svcRequest('/api/reviews/pending'), svcRequest('/api/services/orders/mine')]);
+      }).then(function (res) {
+        draw((res[0] && res[0].items) || [], (res[1] && res[1].items) || [], (res[2] && res[2].items) || []);
+      }).catch(function (e) {
+        list.textContent = '';
+        list.appendChild(el('div', 'smsg err', tradeErr(e)));
+      });
+    }
+    reload();
+  }
+
+  // \u043e\u043a\u043d\u043e \u043f\u043e\u043a\u0443\u043f\u043a\u0438 \u0443\u0441\u043b\u0443\u0433\u0438: \u0434\u0435\u043d\u044c\u0433\u0438 \u0441\u043f\u0438\u0441\u044b\u0432\u0430\u044e\u0442\u0441\u044f \u0441 \u0431\u0430\u043b\u0430\u043d\u0441\u0430 \u0438 \u0443\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u044e\u0442\u0441\u044f \u0434\u043e \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u044f \u043e\u0431\u0435\u0438\u043c\u0438 \u0441\u0442\u043e\u0440\u043e\u043d\u0430\u043c\u0438
+  function openServiceBuy(it) {
+    if (!canTrade()) {
+      toast('\u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u041c\u0430\u0440\u043a\u0435\u0442 \u0438\u0437 \u0431\u043e\u0442\u0430, \u0447\u0442\u043e\u0431\u044b \u043a\u0443\u043f\u0438\u0442\u044c.');
+      return;
+    }
+    var o = ovOpen();
+    var box = o.box;
+    box.appendChild(el('div', 'pname', '\u0422\u043e\u0447\u043d\u043e \u0445\u043e\u0442\u0438\u0442\u0435 \u043a\u0443\u043f\u0438\u0442\u044c \u0443\u0441\u043b\u0443\u0433\u0443?'));
+    box.appendChild(el('div', 'psub', String(it.title) + ' \u00b7 ' + fmt(it.price) + ' \u20b4'));
+    box.appendChild(el('div', 'psub', '\u0414\u0435\u043d\u044c\u0433\u0438 \u0441\u043f\u0438\u0448\u0443\u0442\u0441\u044f \u0441 \u0431\u0430\u043b\u0430\u043d\u0441\u0430 \u0438 \u0431\u0443\u0434\u0443\u0442 \u0443\u0434\u0435\u0440\u0436\u0430\u043d\u044b. \u0412\u044b\u043f\u043b\u0430\u0442\u0430 \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0443 (90%, \u043a\u043e\u043c\u0438\u0441\u0441\u0438\u044f 10%) \u043f\u043e\u0439\u0434\u0451\u0442, \u043a\u043e\u0433\u0434\u0430 \u043f\u0440\u043e\u0434\u0430\u0432\u0435\u0446 \u043e\u0442\u043c\u0435\u0442\u0438\u0442 \u0443\u0441\u043b\u0443\u0433\u0443 \u0432\u044b\u043f\u043e\u043b\u043d\u0435\u043d\u043d\u043e\u0439 \u0438 \u0432\u044b \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u0435 \u043f\u043e\u043b\u0443\u0447\u0435\u043d\u0438\u0435. \u041e\u0442\u043c\u0435\u043d\u0438\u0442\u044c \u0437\u0430\u043a\u0430\u0437 \u043d\u0435\u043b\u044c\u0437\u044f: \u043f\u0440\u0438 \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u0435 \u043e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u0441\u043f\u043e\u0440.'));
+    var info = el('div', 'psub', '\u041f\u0440\u043e\u0432\u0435\u0440\u044f\u0435\u043c \u0431\u0430\u043b\u0430\u043d\u0441...');
+    box.appendChild(info);
+    var go = el('button', 'buy', '\u0414\u0430, \u043a\u0443\u043f\u0438\u0442\u044c');
+    go.type = 'button';
+    var msg = el('div', 'smsg', '');
+    box.appendChild(go);
+    box.appendChild(msg);
+    var canPay = false;
+    meLoad().then(function () {
+      canPay = Boolean(ME && ME.balance !== null && ME.balance >= Number(it.price));
+      info.textContent = '\u0411\u0430\u043b\u0430\u043d\u0441: ' + fmt((ME && ME.balance) || 0) + ' \u20b4.' + (canPay ? '' : ' \u041d\u0435\u0434\u043e\u0441\u0442\u0430\u0442\u043e\u0447\u043d\u043e \u0441\u0440\u0435\u0434\u0441\u0442\u0432. \u041f\u043e\u043f\u043e\u043b\u043d\u0438\u0442\u044c \u043c\u043e\u0436\u043d\u043e \u0432 \u0431\u043e\u0442\u0435.');
+    }).catch(function (e) { info.textContent = tradeErr(e); });
+    go.addEventListener('click', function () {
+      if (!canPay) {
+        msg.className = 'smsg err';
+        msg.textContent = '\u041d\u0435\u0434\u043e\u0441\u0442\u0430\u0442\u043e\u0447\u043d\u043e \u0441\u0440\u0435\u0434\u0441\u0442\u0432. \u041f\u043e\u043f\u043e\u043b\u043d\u0438\u0442\u044c \u043c\u043e\u0436\u043d\u043e \u0432 \u0431\u043e\u0442\u0435.';
+        return;
+      }
+      go.disabled = true;
+      msg.className = 'smsg';
+      msg.textContent = '\u041e\u0444\u043e\u0440\u043c\u043b\u044f\u0435\u043c \u043f\u043e\u043a\u0443\u043f\u043a\u0443...';
+      svcRequest('/api/services/orders/buy', { method: 'POST', body: { id: it.id } })
+        .then(function () {
+          o.ov.remove();
+          toast('\u041e\u043f\u043b\u0430\u0447\u0435\u043d\u043e. \u0414\u0435\u043d\u044c\u0433\u0438 \u0443\u0434\u0435\u0440\u0436\u0430\u043d\u044b \u0434\u043e \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u044f. \u0421\u043c\u043e\u0442\u0440\u0438\u0442\u0435 \u0432 \u00ab\u041c\u043e\u0438 \u0441\u0434\u0435\u043b\u043a\u0438\u00bb.');
+        })
+        .catch(function (e) {
+          msg.className = 'smsg err';
+          msg.textContent = tradeErr(e);
+          go.disabled = false;
+        });
+    });
+  }
+
+  var ORDER_STATUS_TEXT = { held: '\u043e\u043f\u043b\u0430\u0447\u0435\u043d\u043e, \u0434\u0435\u043d\u044c\u0433\u0438 \u0443\u0434\u0435\u0440\u0436\u0430\u043d\u044b', completed: '\u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u0430, \u0432\u044b\u043f\u043b\u0430\u0442\u0430 \u043f\u0440\u043e\u0434\u0430\u0432\u0446\u0443', cancelled: '\u043e\u0442\u043c\u0435\u043d\u0435\u043d\u0430, \u0434\u0435\u043d\u044c\u0433\u0438 \u0432\u043e\u0437\u0432\u0440\u0430\u0449\u0435\u043d\u044b \u043f\u043e\u043a\u0443\u043f\u0430\u0442\u0435\u043b\u044e', disputed: '\u0441\u043f\u043e\u0440, \u0436\u0434\u0451\u043c \u0440\u0435\u0448\u0435\u043d\u0438\u044f \u0430\u0434\u043c\u0438\u043d\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438', refunded: '\u0441\u043f\u043e\u0440 \u0440\u0435\u0448\u0451\u043d: \u0434\u0435\u043d\u044c\u0433\u0438 \u0432\u043e\u0437\u0432\u0440\u0430\u0449\u0435\u043d\u044b \u043f\u043e\u043a\u0443\u043f\u0430\u0442\u0435\u043b\u044e' };
+
+  function serviceOrderRow(o, reload) {
+    var isBuyer = o.role === 'buyer';
+    var card = el('div', 'prev');
+    card.style.display = 'block';
+    card.appendChild(el('div', 'title', '\u0423\u0441\u043b\u0443\u0433\u0430: ' + String(o.title) + ' \u00b7 ' + (isBuyer ? '\u043f\u043e\u043a\u0443\u043f\u043a\u0430' : '\u043f\u0440\u043e\u0434\u0430\u0436\u0430')));
+    var sum = isBuyer ? fmt(o.price) + ' \u20b4' : fmt(o.payout) + ' \u20b4 \u0432\u0430\u043c (\u0438\u0437 ' + fmt(o.price) + ' \u20b4 \u043c\u0438\u043d\u0443\u0441 \u043a\u043e\u043c\u0438\u0441\u0441\u0438\u044f 10%)';
+    card.appendChild(el('div', 'desc', sum + ' \u00b7 ' + (ORDER_STATUS_TEXT[o.status] || o.status)));
+    if (o.status === 'held') {
+      card.appendChild(el('div', 'psub', '\u041f\u0440\u043e\u0434\u0430\u0432\u0435\u0446: ' + (o.seller_done ? '\u0432\u044b\u043f\u043e\u043b\u043d\u0438\u043b' : '\u0435\u0449\u0451 \u043d\u0435 \u043e\u0442\u043c\u0435\u0442\u0438\u043b \u0432\u044b\u043f\u043e\u043b\u043d\u0435\u043d\u0438\u0435') + ' \u00b7 \u043f\u043e\u043a\u0443\u043f\u0430\u0442\u0435\u043b\u044c: ' + (o.buyer_done ? '\u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u043b \u043f\u043e\u043b\u0443\u0447\u0435\u043d\u0438\u0435' : '\u0435\u0449\u0451 \u043d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u043b')));
+    }
+    var btns = el('div', null);
+    btns.style.display = 'flex';
+    btns.style.gap = '8px';
+    btns.style.flexWrap = 'wrap';
+    btns.style.marginTop = '8px';
+    if (o.status === 'held') {
+      if (!isBuyer && !o.seller_done) {
+        btns.appendChild(actBtn('\u0423\u0441\u043b\u0443\u0433\u0430 \u0432\u044b\u043f\u043e\u043b\u043d\u0435\u043d\u0430', function () {
+          return svcRequest('/api/services/orders/done', { method: 'POST', body: { orderId: o.id } });
+        }, reload));
+      }
+      if (isBuyer && !o.buyer_done) {
+        btns.appendChild(actBtn('\u041f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u044c \u043f\u043e\u043b\u0443\u0447\u0435\u043d\u0438\u0435', function () {
+          return svcRequest('/api/services/orders/ok', { method: 'POST', body: { orderId: o.id } });
+        }, reload));
+      }
+      btns.appendChild(disputeBlock({ id: o.id }, reload, { url: '/api/services/orders/dispute', key: 'orderId' }));
+    }
+    card.appendChild(btns);
+    return card;
+  }
+
+  var tradesBtn = el('button', 'buy', '\u041c\u043e\u0438 \u0441\u0434\u0435\u043b\u043a\u0438 \u0438 \u043e\u0442\u0437\u044b\u0432\u044b');
+  tradesBtn.type = 'button';
+  tradesBtn.style.margin = '8px 0 0';
+  tradesBtn.addEventListener('click', function () {
+    if (!canTrade()) {
+      toast('\u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u041c\u0430\u0440\u043a\u0435\u0442 \u0438\u0437 \u0431\u043e\u0442\u0430.');
+      return;
+    }
+    openTrades();
+  });
+  grid.parentNode.insertBefore(tradesBtn, grid);
 
   // \u0432\u0438\u0442\u0440\u0438\u043d\u0430 \u0432\u0441\u0435\u0433\u0434\u0430 \u043d\u0430 \u043c\u0435\u0441\u0442\u0435; \u0444\u043e\u0440\u043c\u0430 \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442\u0441\u044f \u043a\u043d\u043e\u043f\u043a\u043e\u0439 \u043d\u0430\u0434 \u043d\u0435\u0439 (\u0438 \u0441\u0440\u0430\u0437\u0443, \u0435\u0441\u043b\u0438 \u043f\u0440\u0438\u0448\u043b\u0438 \u043f\u043e /sell)
   var hdr = document.querySelector('header');
@@ -962,4 +1379,5 @@ if (name === 'services') { b.textContent = '\u0423\u0441\u043b\u0443\u0433\u0438
 </script>
 </body>
 </html>
+
 
