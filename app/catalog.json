@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-14T21:12:01.983Z",
+  "generated_at": "2026-12-15T05:40:01.753Z",
   "p2p": [
     {
       "id": "p12",
-      "title": "10000 кк",
+      "title": "9999 кк",
       "description": "0.5 ₴ за 1 кк",
-      "price": 5000,
+      "price": 4999.5,
       "seller": "npoctumama",
       "ts": 1797282663556
     },
