@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21T12:17:01.970Z",
+  "generated_at": "2026-12-22T17:33:02.227Z",
   "p2p": [
     {
       "id": "p15",
-      "title": "200 кк",
+      "title": "220 кк",
       "description": "0.4 ₴ за 1 кк",
-      "price": 80,
+      "price": 88,
       "seller": "vesebo",
       "ts": 1797576887301
     },
@@ -19,9 +19,9 @@
     },
     {
       "id": "p11",
-      "title": "70 кк",
+      "title": "105 кк",
       "description": "0.4 ₴ за 1 кк",
-      "price": 28,
+      "price": 42,
       "seller": "S1k0_0",
       "ts": 1797187871381
     },
