@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FT SHOP &#8212; &#1042;&#1080;&#1079;&#1091;&#1072;&#1083;</title>
+<style>
+:root{--red:#ff2a55;--gold:#ffb020;--text:#f6eaec;--muted:#d2aeb1;--panel:rgba(12,4,6,.74);--line:rgba(255,42,85,.32)}
+*,*::before,*::after{box-sizing:border-box}
+html{background:#120406}
+html,body{margin:0;min-height:100%;color:var(--text);font:16px/1.55 system-ui,'Segoe UI',Roboto,sans-serif}
+body{overflow-x:hidden;background:transparent}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-2;display:block}
+.vig{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(10,0,2,.82) 100%),linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.7))}
+a{color:var(--red);text-decoration:none}
+a:hover{text-decoration:underline}
+.nav{position:sticky;top:12px;z-index:5;width:min(92%,780px);margin:12px auto 0;display:flex;align-items:center;gap:18px;padding:10px 20px;border-radius:999px;background:rgba(10,3,5,.72);border:1px solid var(--line);backdrop-filter:blur(10px)}
+.nav .logo{font-weight:900;letter-spacing:2px;color:var(--red);margin-right:auto}
+.nav a:not(.logo){color:var(--text);opacity:.85}
+.hero{min-height:82vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 5%}
+.brand{margin:0 0 10px;font:900 clamp(64px,13vw,170px)/1 Impact,'Arial Black',sans-serif;letter-spacing:4px;text-transform:uppercase;color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(90deg,#ff2a55,#140e06,#460303,#771002,#ffb020,#9d4edd,#ff2a55);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:2px #000;paint-order:stroke fill;filter:drop-shadow(0 0 22px rgba(255,30,60,.6));animation:shift 6s linear infinite}
+@keyframes shift{from{background-position:0% 50%}to{background-position:100% 50%}}
+.lead{max-width:640px;margin:0 0 26px;font-size:20px;color:var(--muted)}
+.btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn{display:inline-block;padding:13px 24px;border-radius:12px;background:linear-gradient(135deg,#ff2a55,#9b0c24);color:#fff;font-weight:700;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 26px rgba(255,42,85,.6);text-decoration:none}
+.btn.ghost{background:rgba(0,0,0,.4);border:1px solid var(--red);color:var(--red)}
+.counter{margin-top:34px;font-size:18px;color:var(--muted)}
+.counter b{font-size:clamp(44px,7vw,80px);color:var(--gold);text-shadow:0 0 22px rgba(255,176,32,.5);margin-right:6px}
+.ticker{overflow:hidden;white-space:nowrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(10,3,5,.7);padding:12px 0}
+.ticker div{display:inline-block;animation:run 28s linear infinite;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+.ticker span{margin:0 28px}
+@keyframes run{to{transform:translateX(-50%)}}
+main{max-width:1100px;margin:0 auto;padding:40px 5%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{padding:22px;border-radius:16px;background:var(--panel);border:1px solid var(--line);transition:transform .25s,border-color .2s,box-shadow .2s,opacity .7s}
+.card:hover{border-color:var(--red);box-shadow:0 14px 36px rgba(255,42,85,.3)}
+.card h3{margin:0 0 8px;font-size:19px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.how{margin-top:18px}
+.reveal{opacity:0;transform:translateY(24px)}
+.reveal.in{opacity:1;transform:none}
+footer{text-align:center;padding:30px 5% 40px;color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:reduce){.brand,.ticker div{animation:none}.reveal{opacity:1;transform:none}}
+@media (max-width:640px){.nav a:not(.logo){display:none}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="vig"></div>
+
+<nav class="nav">
+  <a class="logo" href="#top">FT SHOP</a>
+  <a href="#cats">&#1058;&#1086;&#1074;&#1072;&#1088;&#1099;</a>
+  <a href="#how">&#1050;&#1072;&#1082; &#1082;&#1091;&#1087;&#1080;&#1090;&#1100;</a>
+  <a href="https://t.me/Ft_shop_bot" target="_blank" rel="noopener">&#1041;&#1086;&#1090;</a>
+</nav>
+
+<header class="hero" id="top">
+  <h1 class="brand">FT SHOP</h1>
+  <p class="lead">&#1048;&#1075;&#1088;&#1086;&#1074;&#1086;&#1081; &#1084;&#1072;&#1075;&#1072;&#1079;&#1080;&#1085; &#1076;&#1083;&#1103; FunTime: &#1074;&#1072;&#1083;&#1102;&#1090;&#1072;, &#1082;&#1080;&#1090;&#1099;, &#1072;&#1082;&#1082;&#1072;&#1091;&#1085;&#1090;&#1099; &#1080; &#1087;&#1088;&#1086;&#1082;&#1089;&#1080;. &#1042;&#1099;&#1076;&#1072;&#1095;&#1072; &#1095;&#1077;&#1088;&#1077;&#1079; Telegram-&#1073;&#1086;&#1090;&#1072;.</p>
+  <div class="btns">
+    <a class="btn" href="https://t.me/Ft_shop_bot" target="_blank" rel="noopener">&#1054;&#1090;&#1082;&#1088;&#1099;&#1090;&#1100; &#1073;&#1086;&#1090;&#1072; @Ft_shop_bot</a>
+    <a class="btn ghost" href="https://t.me/ft_shop_brainrot" target="_blank" rel="noopener">&#1050;&#1072;&#1085;&#1072;&#1083;</a>
+  </div>
+  <div class="counter"><b id="cnt">0</b>&#1082;&#1082;&#1082;+ &#1074;&#1072;&#1083;&#1102;&#1090;&#1099; &#1087;&#1088;&#1086;&#1076;&#1072;&#1085;&#1086; &#1079;&#1072; &#1074;&#1089;&#1105; &#1074;&#1088;&#1077;&#1084;&#1103;</div>
+</header>
+
+<div class="ticker" aria-hidden="true"><div id="tick"></div></div>
+
+<main>
+  <section id="cats" class="grid">
+    <div class="card reveal"><h3>&#1042;&#1072;&#1083;&#1102;&#1090;&#1072; FunTime</h3><p>&#1048;&#1075;&#1088;&#1086;&#1074;&#1072;&#1103; &#1074;&#1072;&#1083;&#1102;&#1090;&#1072; &#1089;&#1077;&#1088;&#1074;&#1077;&#1088;&#1072; FunTime.</p></div>
+    <div class="card reveal"><h3>&#1050;&#1080;&#1090;&#1099;</h3><p>&#1043;&#1086;&#1090;&#1086;&#1074;&#1099;&#1077; &#1085;&#1072;&#1073;&#1086;&#1088;&#1099; &#1087;&#1088;&#1077;&#1076;&#1084;&#1077;&#1090;&#1086;&#1074;.</p></div>
+    <div class="card reveal"><h3>&#1040;&#1082;&#1082;&#1072;&#1091;&#1085;&#1090;&#1099;</h3><p>&#1048;&#1075;&#1088;&#1086;&#1074;&#1099;&#1077; &#1072;&#1082;&#1082;&#1072;&#1091;&#1085;&#1090;&#1099;.</p></div>
+    <div class="card reveal"><h3>&#1055;&#1088;&#1086;&#1082;&#1089;&#1080;</h3><p>&#1055;&#1088;&#1086;&#1082;&#1089;&#1080;-&#1076;&#1086;&#1089;&#1090;&#1091;&#1087;.</p></div>
+  </section>
+  <section id="how" class="card reveal how">
+    <h3>&#1050;&#1072;&#1082; &#1082;&#1091;&#1087;&#1080;&#1090;&#1100;</h3>
+    <p>1. &#1054;&#1090;&#1082;&#1088;&#1086;&#1081;&#1090;&#1077; &#1073;&#1086;&#1090;&#1072; @Ft_shop_bot. 2. &#1055;&#1086;&#1087;&#1086;&#1083;&#1085;&#1080;&#1090;&#1077; &#1073;&#1072;&#1083;&#1072;&#1085;&#1089;. 3. &#1054;&#1092;&#1086;&#1088;&#1084;&#1080;&#1090;&#1077; &#1087;&#1086;&#1082;&#1091;&#1087;&#1082;&#1091;: &#1090;&#1086;&#1074;&#1072;&#1088; &#1087;&#1088;&#1080;&#1076;&#1105;&#1090; &#1074; Telegram.</p>
+  </section>
+</main>
+
+<footer>FT SHOP &#183; <a href="https://t.me/ft_shop_brainrot" target="_blank" rel="noopener">&#1050;&#1072;&#1085;&#1072;&#1083;</a></footer>
+
+<script>
+const OW = 1500, OH = 1000, OX = 750, OY = 260; // \u0440\u0430\u0437\u043c\u0435\u0440 \u0438 \u0442\u043e\u0447\u043a\u0430 \u043e\u0442\u0441\u0447\u0451\u0442\u0430 \u0444\u043e\u043d\u043e\u0432\u043e\u0433\u043e \u0445\u043e\u043b\u0441\u0442\u0430
+const TW = 64, TH = 32, BH = 32, N = 22;        // \u0448\u0438\u0440\u0438\u043d\u0430 \u0440\u043e\u043c\u0431\u0430, \u0432\u044b\u0441\u043e\u0442\u0430 \u0440\u043e\u043c\u0431\u0430, \u0432\u044b\u0441\u043e\u0442\u0430 \u0433\u0440\u0430\u043d\u0438 \u043a\u0443\u0431\u0430, \u0441\u0435\u0442\u043a\u0430
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cvs = document.getElementById('bg');
+const ctx = cvs.getContext('2d');
+
+// \u0434\u0435\u0442\u0435\u0440\u043c\u0438\u043d\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0439 \u0433\u0435\u043d\u0435\u0440\u0430\u0442\u043e\u0440 \u0441\u043b\u0443\u0447\u0430\u0439\u043d\u044b\u0445 \u0447\u0438\u0441\u0435\u043b (mulberry32)
+function rng(a) {
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ a >>> 15, a | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// \u043f\u0440\u043e\u0446\u0435\u0434\u0443\u0440\u043d\u044b\u0435 \u0442\u0435\u043a\u0441\u0442\u0443\u0440\u044b 16x16 \u0432 \u0441\u0442\u0438\u043b\u0435 \u0431\u043b\u043e\u043a\u043e\u0432 Minecraft
+function tex(pal, seed, extra) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 16;
+  const g = c.getContext('2d'), r = rng(seed);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    g.fillStyle = pal[Math.floor(r() * pal.length)];
+    g.fillRect(x, y, 1, 1);
+  }
+  if (extra) extra(g, r);
+  return c;
+}
+const PAL = {
+  grass: ['#4f9d2d', '#5fb037', '#3f8a24', '#6cc24a'],
+  dirt: ['#8a5a36', '#7a4d2c', '#9a6a40', '#6b4226'],
+  stone: ['#7d7d7d', '#8c8c8c', '#6e6e6e', '#959595'],
+  netherrack: ['#6b1d1d', '#7e2424', '#5a1616', '#8e2c2c'],
+  obsidian: ['#14081f', '#1d0c2b', '#0c0414', '#24113a'],
+  lava: ['#ff7a1a', '#ff9d2e', '#e5530f', '#ffc23d'],
+};
+const T = {
+  grass: tex(PAL.grass, 3),
+  dirt: tex(PAL.dirt, 1),
+  stone: tex(PAL.stone, 2),
+  grassSide: tex(PAL.dirt, 4, (g, r) => {
+    for (let x = 0; x < 16; x++) {
+      const h = 3 + Math.floor(r() * 2);
+      for (let y = 0; y < h; y++) { g.fillStyle = PAL.grass[Math.floor(r() * 4)]; g.fillRect(x, y, 1, 1); }
+    }
+  }),
+  netherrack: tex(PAL.netherrack, 5, (g, r) => {
+    for (let i = 0; i < 12; i++) { g.fillStyle = '#ff6a2a'; g.fillRect(Math.floor(r() * 16), Math.floor(r() * 16), 1, 1); }
+  }),
+  obsidian: tex(PAL.obsidian, 6),
+  lava: tex(PAL.lava, 7),
+  lavaHot: tex(['#fff1a0', '#ffd23d', '#ffb020'], 8),
+};
+
+// \u043a\u0430\u0440\u0442\u0430 \u0432\u044b\u0441\u043e\u0442 \u0438 \u0437\u043e\u043d: \u043d\u0438\u0436\u043d\u0438\u0439 \u043c\u0438\u0440 (\u043d\u0435\u0442\u0435\u0440\u0440/\u043e\u0431\u0441\u0438\u0434\u0438\u0430\u043d/\u043b\u0430\u0432\u0430) \u0438 \u043f\u043e\u0432\u0435\u0440\u0445\u043d\u043e\u0441\u0442\u044c (\u0442\u0440\u0430\u0432\u0430)
+const HT = [], HZ = [], SF = [];
+const rr = rng(42);
+for (let i = 0; i < N; i++) {
+  HT[i] = []; HZ[i] = []; SF[i] = [];
+  for (let j = 0; j < N; j++) {
+    const n = Math.sin(i * 0.55) * 1.6 + Math.cos(j * 0.45 + i * 0.2) * 1.4 + Math.sin((i + j) * 0.3);
+    HT[i][j] = Math.max(2, Math.min(7, Math.round(4 + n)));
+    HZ[i][j] = Math.sin(i * 0.35 - j * 0.25) > 0.3;
+    const q = rr();
+    SF[i][j] = q < 0.18 ? 'lava' : q < 0.42 ? 'obsidian' : 'netherrack';
+  }
+}
+
+// \u043e\u0434\u043d\u043e\u043a\u0440\u0430\u0442\u043d\u0430\u044f \u043e\u0442\u0440\u0438\u0441\u043e\u0432\u043a\u0430 \u043b\u0430\u043d\u0434\u0448\u0430\u0444\u0442\u0430 \u0432 \u043e\u0444\u0441\u043a\u0440\u0438\u043d-\u0445\u043e\u043b\u0441\u0442 (\u0445\u0443\u0434\u043e\u0436\u043d\u0438\u043a: \u0434\u0430\u043b\u044c\u043d\u0438\u0435 \u043a\u043b\u0435\u0442\u043a\u0438 \u043f\u0435\u0440\u0432\u044b\u043c\u0438)
+const terr = document.createElement('canvas');
+terr.width = OW; terr.height = OH;
+const tg = terr.getContext('2d');
+tg.imageSmoothingEnabled = false;
+const lavaTops = [];
+const cells = [];
+for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) cells.push([i, j]);
+cells.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]));
+
+for (const [i, j] of cells) {
+  const h = HT[i][j], hell = HZ[i][j], sf = SF[i][j];
+  const topT = !hell ? T.grass : sf === 'lava' ? T.lava : sf === 'obsidian' ? T.obsidian : T.netherrack;
+  const x0 = OX + (i - j) * TW / 2, y0 = OY + (i + j) * TH / 2;
+  for (let k = 0; k < h; k++) {
+    const top = k === h - 1;
+    const sx = x0, sy = y0 - k * BH;
+    const side = top ? (hell ? topT : T.grassSide)
+      : hell ? (k === 0 ? T.obsidian : T.netherrack)
+      : (k === 0 ? T.stone : T.dirt);
+    tg.setTransform(2, 1, 0, 2, sx - TW / 2, sy + TH / 2); tg.drawImage(side, 0, 0); // \u043b\u0435\u0432\u0430\u044f \u0433\u0440\u0430\u043d\u044c
+    tg.setTransform(2, -1, 0, 2, sx, sy + TH); tg.drawImage(side, 0, 0);             // \u043f\u0440\u0430\u0432\u0430\u044f \u0433\u0440\u0430\u043d\u044c
+    tg.setTransform(1, 0, 0, 1, 0, 0);
+    tg.fillStyle = 'rgba(0,0,0,.38)';                                                 // \u0442\u0435\u043d\u044c \u043f\u0440\u0430\u0432\u043e\u0439 \u0433\u0440\u0430\u043d\u0438
+    tg.beginPath();
+    tg.moveTo(sx, sy + TH); tg.lineTo(sx + TW / 2, sy + TH / 2);
+    tg.lineTo(sx + TW / 2, sy + TH / 2 + BH); tg.lineTo(sx, sy + TH + BH);
+    tg.closePath(); tg.fill();
+    if (top) {
+      tg.setTransform(2, 1, -2, 1, sx, sy); tg.drawImage(topT, 0, 0);               // \u0432\u0435\u0440\u0445
+      if (hell && sf === 'lava') lavaTops.push([sx, sy]);
+    }
+  }
+}
+
+// \u044d\u043c\u0431\u0435\u0440\u044b: \u043b\u0435\u0442\u044f\u0442 \u0432\u0432\u0435\u0440\u0445
+const EM = Array.from({ length: 70 }, () => spawn(true));
+function spawn(init) {
+  return { x: Math.random() * innerWidth, y: init ? Math.random() * innerHeight : innerHeight + 12,
+    s: Math.random() < 0.3 ? 3 : 2, v: 0.25 + Math.random() * 0.7, p: Math.random() * 6.3 };
+}
+
+let dpr = 1, px = 0, py = 0, mx = 0, my = 0, last = 0;
+addEventListener('mousemove', (e) => {
+  mx = (e.clientX / innerWidth - 0.5) * -40;
+  my = (e.clientY / innerHeight - 0.5) * -24;
+});
+
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  cvs.width = innerWidth * dpr;
+  cvs.height = innerHeight * dpr;
+  if (reduce) draw(0, 0);
+}
+
+function draw(t, dt) {
+  px += (mx - px) * 0.05;
+  py += (my - py) * 0.05;
+  const s = Math.max(innerWidth / OW, innerHeight / OH) * (1.05 + 0.02 * Math.sin(t * 0.0004));
+  const w = OW * s, h = OH * s;
+  const dx = (innerWidth - w) / 2 + px, dy = (innerHeight - h) / 2 + py;
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#120406';
+  ctx.fillRect(0, 0, innerWidth, innerHeight);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(terr, dx, dy, w, h);
+
+  if (!reduce) {
+    // \u043f\u0443\u043b\u044c\u0441\u0430\u0446\u0438\u044f \u043b\u0430\u0432\u044b
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.35 + 0.3 * Math.sin(t * 0.003);
+    for (const [X, Y] of lavaTops) {
+      ctx.setTransform(dpr * s * 2, dpr * s, -dpr * s * 2, dpr * s, dpr * (s * X + dx), dpr * (s * Y + dy));
+      ctx.drawImage(T.lavaHot, 0, 0);
+    }
+    // \u044d\u043c\u0431\u0435\u0440\u044b
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalAlpha = 0.6;
+    for (const e of EM) {
+      e.y -= e.v * dt;
+      e.x += Math.sin(t * 0.001 + e.p) * 0.4;
+      if (e.y < -8) Object.assign(e, spawn(false));
+      ctx.fillStyle = e.s > 2 ? '#ffb020' : '#ff3b3b';
+      ctx.fillRect(e.x | 0, e.y | 0, e.s, e.s);
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+}
+
+function loop(t) {
+  const dt = Math.min(3, (t - last) / 16.7) || 1;
+  last = t;
+  draw(t, dt);
+  requestAnimationFrame(loop);
+}
+
+addEventListener('resize', resize);
+resize();
+if (!reduce) requestAnimationFrame(loop);
+
+// \u0431\u0435\u0433\u0443\u0449\u0430\u044f \u0441\u0442\u0440\u043e\u043a\u0430
+const items = ['\u0412\u0430\u043b\u044e\u0442\u0430 FunTime', '\u041a\u0438\u0442\u044b', '\u0410\u043a\u043a\u0430\u0443\u043d\u0442\u044b', '\u041f\u0440\u043e\u043a\u0441\u0438', '\u0412\u044b\u0434\u0430\u0447\u0430 \u0432 Telegram'];
+document.getElementById('tick').innerHTML = [...items, ...items].map((s) => `<span>${s}</span>`).join('');
+
+// \u0441\u0447\u0451\u0442\u0447\u0438\u043a \u043f\u0440\u043e\u0434\u0430\u0436
+const cnt = document.getElementById('cnt');
+if (reduce) {
+  cnt.textContent = '500';
+} else {
+  const st = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - st) / 2000);
+    cnt.textContent = Math.round(500 * p);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// \u043f\u043e\u044f\u0432\u043b\u0435\u043d\u0438\u0435 \u0431\u043b\u043e\u043a\u043e\u0432 \u043f\u0440\u0438 \u043f\u0440\u043e\u043a\u0440\u0443\u0442\u043a\u0435
+const io = new IntersectionObserver((es) => es.forEach((e) => {
+  if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}), { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach((el) => (reduce ? el.classList.add('in') : io.observe(el)));
+
+// \u043d\u0430\u043a\u043b\u043e\u043d \u043a\u0430\u0440\u0442\u043e\u0447\u0435\u043a \u0437\u0430 \u043a\u0443\u0440\u0441\u043e\u0440\u043e\u043c
+document.querySelectorAll('.card').forEach((c) => {
+  c.addEventListener('mousemove', (e) => {
+    const r = c.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    c.style.transform = `perspective(700px) rotateX(${-y * 10}deg) rotateY(${x * 12}deg)`;
+  });
+  c.addEventListener('mouseleave', () => { c.style.transform = ''; });
+});
+</script>
+</body>
+</html>
