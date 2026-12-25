@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="FT SHOP &#8212; &#1080;&#1075;&#1088;&#1086;&#1074;&#1086;&#1081; &#1084;&#1072;&#1075;&#1072;&#1079;&#1080;&#1085; &#1076;&#1083;&#1103; &#1072;&#1091;&#1076;&#1080;&#1090;&#1086;&#1088;&#1080;&#1080; Minecraft-&#1089;&#1077;&#1088;&#1074;&#1077;&#1088;&#1072; FunTime: &#1080;&#1089;&#1090;&#1086;&#1088;&#1080;&#1103;, &#1094;&#1080;&#1092;&#1088;&#1099; &#1080; &#1082;&#1072;&#1082; &#1082;&#1091;&#1087;&#1080;&#1090;&#1100;.">
+<title>FT SHOP &#8212; &#1086;&#1073;&#1079;&#1086;&#1088;</title>
+<style>
+:root{--red:#ff2a55;--gold:#d69507;--text:#f4e9ea;--muted:#b09598;--panel:rgba(16,6,8,.82);--line:rgba(255,42,85,.25)}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html{background:#0a0304}
+body{margin:0;min-height:100vh;color:var(--text);background:transparent;font:16px/1.6 system-ui,'Segoe UI',Roboto,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.85) 100%),linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.9))}
+.bg{position:fixed;inset:-5% 0;z-index:-2;background:url('img/bg.jpg') center/cover no-repeat;transform:scale(1.1)}
+a{color:var(--red);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1100px;margin:0 auto;padding:0 5%}
+.topbar{position:sticky;top:0;z-index:10;background:rgba(8,2,3,.78);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:20px;padding-top:12px;padding-bottom:12px}
+.logo{color:var(--red);font-weight:900;letter-spacing:2px}
+.topbar nav{margin-left:auto;display:flex;gap:18px}
+.topbar nav a{color:var(--text);opacity:.85}
+.hero{text-align:center;padding:70px 0 40px}
+.brand{margin:0 0 14px;font:900 clamp(60px,12vw,140px)/1 Impact,'Arial Black',sans-serif;letter-spacing:3px;text-transform:uppercase;color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(90deg,#ff2a55,#140e06,#460303,#771002,#d69507,#9d4edd,#ff2a55);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:2px #000;paint-order:stroke fill;filter:drop-shadow(0 0 18px rgba(255,30,60,.55));animation:shift 6s linear infinite}
+@keyframes shift{from{background-position:0% 50%}to{background-position:100% 50%}}
+.lead{font-size:20px;color:var(--muted);max-width:640px;margin:0 auto 26px}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 22px;border-radius:10px;background:linear-gradient(135deg,#ff2a55,#9b0c24);color:#fff;font-weight:700;transition:transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 22px rgba(255,42,85,.55);text-decoration:none}
+.btn.ghost{background:transparent;border:1px solid var(--red);color:var(--red)}
+main.wrap{padding-bottom:20px}
+.panel{margin:26px 0;padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 0 40px rgba(0,0,0,.6);scroll-margin-top:80px}
+h2{margin:0 0 16px;font-size:26px;text-transform:uppercase;letter-spacing:1px}
+p{margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.stat{padding:20px;border-radius:14px;background:rgba(0,0,0,.45);border:1px solid var(--line);text-align:center}
+.stat b{display:block;font-size:34px;color:var(--gold)}
+.stat span{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{padding:20px;border-radius:14px;background:rgba(20,6,8,.85);border:1px solid var(--line);transition:transform .25s,border-color .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px);border-color:var(--red);box-shadow:0 10px 30px rgba(255,42,85,.25)}
+.card h3{margin:0 0 8px;font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.steps li{counter-increment:s;position:relative;padding:14px 16px 14px 60px;background:rgba(0,0,0,.4);border-radius:12px;border:1px solid rgba(255,42,85,.15)}
+.steps li::before{content:counter(s);position:absolute;left:16px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:grid;place-items:center}
+.timeline{border-left:2px solid var(--red);margin-left:8px;padding-left:22px}
+.timeline div{position:relative;margin-bottom:18px}
+.timeline div::before{content:"";position:absolute;left:-29px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+.timeline b{color:var(--gold)}
+footer{text-align:center;padding:30px 5% 40px;color:var(--muted);font-size:14px}
+@media (max-width:640px){.topbar nav{display:none}.panel{padding:20px}}
+@media (prefers-reduced-motion:reduce){.brand{animation:none}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="./" class="logo">FT SHOP</a>
+    <nav><a href="#history">&#1048;&#1089;&#1090;&#1086;&#1088;&#1080;&#1103;</a><a href="#numbers">&#1062;&#1080;&#1092;&#1088;&#1099;</a><a href="#shop">&#1063;&#1090;&#1086; &#1087;&#1088;&#1086;&#1076;&#1072;&#1105;&#1084;</a><a href="#how">&#1050;&#1072;&#1082; &#1082;&#1091;&#1087;&#1080;&#1090;&#1100;</a></nav>
+  </div>
+</header>
+
+<section class="hero wrap">
+  <h1 class="brand">FT SHOP</h1>
+  <p class="lead">&#1048;&#1075;&#1088;&#1086;&#1074;&#1086;&#1081; &#1084;&#1072;&#1075;&#1072;&#1079;&#1080;&#1085; &#1076;&#1083;&#1103; &#1072;&#1091;&#1076;&#1080;&#1090;&#1086;&#1088;&#1080;&#1080; Minecraft-&#1089;&#1077;&#1088;&#1074;&#1077;&#1088;&#1072; FunTime: &#1074;&#1072;&#1083;&#1102;&#1090;&#1072;, &#1082;&#1080;&#1090;&#1099;, &#1072;&#1082;&#1082;&#1072;&#1091;&#1085;&#1090;&#1099; &#1080; &#1087;&#1088;&#1086;&#1082;&#1089;&#1080; &#1089; &#1074;&#1099;&#1076;&#1072;&#1095;&#1077;&#1081; &#1095;&#1077;&#1088;&#1077;&#1079; Telegram-&#1073;&#1086;&#1090;&#1072;.</p>
+  <div class="btns">
+    <a class="btn" href="https://t.me/Ft_shop_bot" target="_blank" rel="noopener">&#1054;&#1090;&#1082;&#1088;&#1099;&#1090;&#1100; &#1073;&#1086;&#1090;&#1072; @Ft_shop_bot</a>
+    <a class="btn ghost" href="https://t.me/ft_shop_brainrot" target="_blank" rel="noopener">&#1050;&#1072;&#1085;&#1072;&#1083; &#1084;&#1072;&#1075;&#1072;&#1079;&#1080;&#1085;&#1072;</a>
+  </div>
+</section>
+
+<main class="wrap">
+  <section id="history" class="panel">
+    <h2>&#1048;&#1089;&#1090;&#1086;&#1088;&#1080;&#1103;</h2>
+    <p>FT SHOP &#1087;&#1086;&#1103;&#1074;&#1080;&#1083;&#1089;&#1103; &#1076;&#1083;&#1103; &#1080;&#1075;&#1088;&#1086;&#1082;&#1086;&#1074; FunTime &#1080; &#1087;&#1088;&#1086;&#1076;&#1072;&#1105;&#1090; &#1080;&#1075;&#1088;&#1086;&#1074;&#1099;&#1077; &#1090;&#1086;&#1074;&#1072;&#1088;&#1099; &#1095;&#1077;&#1088;&#1077;&#1079; Telegram.</p>
+    <div class="timeline">
+      <div><b>16 &#1086;&#1082;&#1090;&#1103;&#1073;&#1088;&#1103; 2025</b><br>&#1055;&#1086;&#1103;&#1074;&#1080;&#1083;&#1089;&#1103; FT SHOP.</div>
+    </div>
+  </section>
+
+  <section id="numbers" class="panel">
+    <h2>&#1062;&#1080;&#1092;&#1088;&#1099;</h2>
+    <div class="stats">
+      <div class="stat"><b>500&#1082;&#1082;&#1082;+</b><span>&#1074;&#1072;&#1083;&#1102;&#1090;&#1099; &#1087;&#1088;&#1086;&#1076;&#1072;&#1085;&#1086; &#1079;&#1072; &#1074;&#1089;&#1105; &#1074;&#1088;&#1077;&#1084;&#1103;</span></div>
+      <div class="stat"><b>2025</b><span>&#1075;&#1086;&#1076; &#1087;&#1086;&#1103;&#1074;&#1083;&#1077;&#1085;&#1080;&#1103; &#1084;&#1072;&#1075;&#1072;&#1079;&#1080;&#1085;&#1072;</span></div>
+    </div>
+  </section>
+
+  <section id="shop" class="panel">
+    <h2>&#1063;&#1090;&#1086; &#1087;&#1088;&#1086;&#1076;&#1072;&#1105;&#1084;</h2>
+    <div class="grid">
+      <div class="card"><h3>&#1042;&#1072;&#1083;&#1102;&#1090;&#1072; FunTime</h3><p>&#1048;&#1075;&#1088;&#1086;&#1074;&#1072;&#1103; &#1074;&#1072;&#1083;&#1102;&#1090;&#1072; &#1089;&#1077;&#1088;&#1074;&#1077;&#1088;&#1072; FunTime.</p></div>
+      <div class="card"><h3>&#1050;&#1080;&#1090;&#1099;</h3><p>&#1053;&#1072;&#1073;&#1086;&#1088;&#1099; &#1087;&#1088;&#1077;&#1076;&#1084;&#1077;&#1090;&#1086;&#1074;.</p></div>
+      <div class="card"><h3>&#1040;&#1082;&#1082;&#1072;&#1091;&#1085;&#1090;&#1099;</h3><p>&#1048;&#1075;&#1088;&#1086;&#1074;&#1099;&#1077; &#1072;&#1082;&#1082;&#1072;&#1091;&#1085;&#1090;&#1099;.</p></div>
+      <div class="card"><h3>&#1055;&#1088;&#1086;&#1082;&#1089;&#1080;</h3><p>&#1055;&#1088;&#1086;&#1082;&#1089;&#1080;-&#1076;&#1086;&#1089;&#1090;&#1091;&#1087;.</p></div>
+    </div>
+  </section>
+
+  <section id="how" class="panel">
+    <h2>&#1050;&#1072;&#1082; &#1082;&#1091;&#1087;&#1080;&#1090;&#1100;</h2>
+    <ol class="steps">
+      <li>&#1054;&#1090;&#1082;&#1088;&#1086;&#1081;&#1090;&#1077; &#1073;&#1086;&#1090;&#1072; <a href="https://t.me/Ft_shop_bot" target="_blank" rel="noopener">@Ft_shop_bot</a>.</li>
+      <li>&#1042;&#1099;&#1073;&#1077;&#1088;&#1080;&#1090;&#1077; &#1090;&#1086;&#1074;&#1072;&#1088; &#1080; &#1087;&#1086;&#1087;&#1086;&#1083;&#1085;&#1080;&#1090;&#1077; &#1073;&#1072;&#1083;&#1072;&#1085;&#1089;.</li>
+      <li>&#1054;&#1092;&#1086;&#1088;&#1084;&#1080;&#1090;&#1077; &#1087;&#1086;&#1082;&#1091;&#1087;&#1082;&#1091;. &#1058;&#1086;&#1074;&#1072;&#1088; &#1074;&#1099;&#1076;&#1072;&#1105;&#1090;&#1089;&#1103; &#1074; Telegram.</li>
+      <li>&#1053;&#1086;&#1074;&#1086;&#1089;&#1090;&#1080; &#1080; &#1072;&#1082;&#1094;&#1080;&#1080; &#1087;&#1091;&#1073;&#1083;&#1080;&#1082;&#1091;&#1102;&#1090;&#1089;&#1103; &#1074; <a href="https://t.me/ft_shop_brainrot" target="_blank" rel="noopener">&#1082;&#1072;&#1085;&#1072;&#1083;&#1077;</a>.</li>
+    </ol>
+  </section>
+</main>
+
+<footer>FT SHOP &#183; <a href="./">&#1052;&#1072;&#1075;&#1072;&#1079;&#1080;&#1085;</a> &#183; <a href="https://t.me/ft_shop_brainrot" target="_blank" rel="noopener">&#1050;&#1072;&#1085;&#1072;&#1083;</a></footer>
+</body>
+</html>
